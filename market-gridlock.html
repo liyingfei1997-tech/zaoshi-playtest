@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#183e32">
+<title>早市堵车拉货</title>
+<style>
+:root{--ink:#352719;--green:#183e32;--butter:#ffe59d;--paper:#f8ebcd;--red:#a13929;--cream:#fff6de}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:#cbd5bc;background-image:radial-gradient(ellipse at 50% 22%,#e6ebd4,transparent 65%),repeating-linear-gradient(115deg,#41563810 0 1px,transparent 1px 23px);font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",system-ui,sans-serif;color:var(--ink);user-select:none}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid #ffda70;outline-offset:2px}
+button:disabled{cursor:default}
+svg{display:block;pointer-events:none;overflow:visible}
+#game{height:100dvh;max-width:480px;margin:auto;position:relative;background:var(--paper);display:grid;grid-template-rows:auto minmax(0,44fr) minmax(0,15fr) minmax(0,41fr);overflow:hidden;isolation:isolate;box-shadow:0 0 56px #263a2860;padding-bottom:env(safe-area-inset-bottom)}
+header{color:var(--cream);background:var(--green);padding-top:env(safe-area-inset-top);z-index:2;box-shadow:0 4px 0 #1e342d32}
+.mast{display:flex;align-items:center;justify-content:space-between;padding:9px 15px 7px;gap:8px}
+.brand{display:flex;align-items:center;gap:7px}
+.brand svg{width:34px;height:34px}
+h1{margin:0;font-size:clamp(22px,6.5vw,31px);line-height:1;font-weight:1000;letter-spacing:-.035em;color:#fff2c7;text-shadow:1px 2px #09271c;white-space:nowrap}
+.tools{display:flex;gap:6px}
+.tool{width:34px;height:34px;border-radius:8px;border:1px solid #e7efcf65;background:#ffffff16;display:grid;place-items:center;color:var(--cream)}
+.tool svg{width:19px;height:19px}.tool[aria-pressed=false]{background:#0e2b23;color:#e3b795}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:1px 15px 7px}
+.level{position:relative;padding:7px 5px;border:1px solid #eff0d361;border-radius:7px;background:#0e2b234f;color:#f6edcf;font-size:12px;font-weight:800;white-space:nowrap}
+.level[aria-pressed=true]{background:var(--butter);color:#3e2b19;border-color:#fce9b3;box-shadow:0 3px 0 #0a251c}
+.level b{font-size:10px;padding-right:4px}
+.awning{height:11px;background:repeating-linear-gradient(90deg,#245b45 0 27px,#f4df9f 27px 54px);border-top:1px solid #142d22;clip-path:polygon(0 0,100% 0,100% 85%,98% 100%,2% 100%,0 85%)}
+.market{min-height:0;position:relative;display:grid;grid-template-rows:39px minmax(0,1fr) 22px;background:linear-gradient(180deg,#faedce,#ebd6ad)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:5px;padding:0 15px;position:relative;z-index:1}
+h2{margin:0;font-size:16px;font-weight:950;letter-spacing:.01em;white-space:nowrap;display:flex;align-items:center;gap:5px}
+h2 svg{width:18px;height:18px}
+#demand{display:flex;align-items:center;gap:7px;color:#5e432e;font-size:10px;font-weight:800;white-space:nowrap}
+.demand-item{display:flex;gap:2px;align-items:center;font-size:12px;color:#3b2c20;font-variant-numeric:tabular-nums}
+.demand-item svg{width:15px;height:15px}
+.plaza{position:relative;isolation:isolate;min-height:0;margin:0 9px;background:linear-gradient(105deg,#c38e552e,transparent 30%,#fffbdfa0 68%,transparent),#e8cfa5;overflow:hidden;border:1px solid #bfa079;border-bottom:0;border-radius:10px 10px 0 0;box-shadow:inset 0 3px 14px #8b5b3824}
+.plaza::before,.plaza::after{content:"";position:absolute;inset:0;pointer-events:none}
+.plaza::before{background-image:linear-gradient(0deg,#865b3629 1px,transparent 2px),linear-gradient(90deg,#865b3620 1px,transparent 2px);background-size:30px 18px;transform:perspective(160px) rotateX(15deg) scale(1.25);z-index:-1}
+.plaza::after{background:linear-gradient(90deg,#67452619,transparent 8% 92%,#67452619);z-index:-1}
+#crowd{position:absolute;inset:0 15px 2px;container-type:size}
+.person{position:absolute;left:calc((var(--col) + .5) * 100% / var(--cols));bottom:calc(var(--depth) * (100% - var(--h)) / (var(--rows) - 1));width:calc(100% / var(--cols) * 1.06);height:var(--h);translate:-50% 0;transition:bottom 90ms cubic-bezier(.18,.75,.32,1.12);z-index:calc(20 - var(--depth));will-change:bottom}
+.person svg{height:100%;width:100%;filter:drop-shadow(0 2px 1px #59432727)}
+.person.front{filter:brightness(1.045)}.person.front svg{transform:scale(1.09);transform-origin:bottom center}
+.person.locked{filter:brightness(1.12)}
+.person .laugh,.person .parcel{opacity:0}
+.person.happy .laugh,.person.happy .parcel{opacity:1}
+.person.happy .mouth{opacity:0}
+.counter{position:relative;display:flex;justify-content:center;align-items:center;margin:0 9px;background:repeating-linear-gradient(1deg,#975c37 0 2px,#a56b40 2px 6px,#b47947 6px 9px);border:2px solid #60391f;border-radius:0 0 8px 8px;box-shadow:inset 0 3px #ffe3a2,0 3px 4px #53301f40;z-index:2}
+.counter::before{content:"";position:absolute;top:-5px;inset-inline:3%;height:4px;background:#ffe28f;box-shadow:0 0 11px 2px #ffde79;border-radius:50%}
+.counter span{border:1px solid #58391e;border-radius:4px;background:#ffe7ad;padding:0 8px;font-size:9px;font-weight:900;letter-spacing:.1em}
+.services{min-height:0;display:grid;grid-template-rows:27px minmax(0,1fr);padding:0 13px 7px;background:linear-gradient(#f7e4be,#f0d6a8)}
+.service-heading{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#674932;font-weight:850}
+.service-heading h2{font-size:13px}
+#live-chain{padding:2px 8px;border:1.5px solid #80522c;border-radius:8px;background:#ffdc82;color:#73331e;font-size:12px;font-weight:950;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+#stalls{display:grid;grid-auto-columns:1fr;grid-auto-flow:column;gap:6px;min-height:0}
+.stall{position:relative;background:radial-gradient(ellipse at 50% 15%,#fff7dc,#eac895);border:2px solid #966743;border-radius:7px;box-shadow:inset 0 -4px #85593525,0 2px 2px #70462725;display:flex;align-items:center;justify-content:center;gap:2px;overflow:hidden;min-width:0}
+.stall.empty{border-color:#b0875f;background:#e7ca9c;border-style:dashed}
+.stall.empty svg,.stall.locked svg{width:19px;height:19px;margin-right:1px;color:#775638}
+.stall small{font-size:10px;font-weight:900;color:#614729;white-space:nowrap}
+.stall.locked{background:repeating-linear-gradient(135deg,#d4bd93 0 6px,#dfc9a2 6px 12px)}
+.stall.loaded{background:linear-gradient(#fff5d5,var(--wash));border-color:#67513a}
+.stall-keeper{height:90%;max-width:56%;min-width:0}
+.stall-stock{display:flex;align-items:center;align-self:center;font-size:16px;font-weight:950;font-variant-numeric:tabular-nums}
+.stall-stock svg{width:16px;height:16px;margin-right:2px}
+.stall.firing::after{position:absolute;content:"";height:4px;width:70%;left:15%;bottom:1px;background:#fff6a9;border-radius:50%;box-shadow:0 0 10px #f29d23}
+.yard{background:#e8d8ad;border-top:2px solid #947350;min-height:0;display:grid;grid-template-rows:32px minmax(0,1fr) 27px;padding:0 12px 5px;position:relative}
+.yard .section-head{padding:0 2px}.yard h2{color:#2d4535}.yard .yard-status{font-size:11px;font-weight:850;color:#464e33;white-space:nowrap}
+#lot{position:relative;min-height:0;overflow:hidden;border-radius:10px;border:2px solid #725538;background:#b0a083;box-shadow:inset 0 5px 12px #422c2260,0 2px 4px #7a543340}
+#lot::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,#d9c47f 0 6px,#6d623f 6px 12px);opacity:.65;pointer-events:none}
+#grid{position:absolute;inset:7px;background:#adae92;border:1px solid #705c43;display:grid;gap:1px;grid-template-columns:repeat(var(--xs),minmax(0,1fr));grid-template-rows:repeat(var(--ys),minmax(0,1fr));box-shadow:inset 0 0 12px #50463236}
+.cell{position:relative;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;min-width:0;min-height:0;background:#ccd0b044;border:1px dashed #eee6c8a0}
+.cell:nth-child(2n){background:#d8dabb33}
+.cell::after{content:"";position:absolute;width:4px;height:4px;bottom:3px;right:3px;border-radius:50%;background:#5d5c4640;pointer-events:none}
+.truck{display:block;width:94%;height:94%;padding:0;position:relative;border:1px solid transparent;background:none;border-radius:7px;touch-action:manipulation;z-index:1}
+.truck.ready{border-color:#fffad2;box-shadow:inset 0 0 0 1px #dcb16a,0 0 8px #fff3b87d;background:#fff1ac52}
+.truck.blocked .vbody{filter:saturate(.77) brightness(.94)}
+.truck.ready .direction{animation:arrowHop 850ms infinite alternate cubic-bezier(.35,0,.5,1)}
+.truck:hover{filter:brightness(1.07)}.truck:active{transform:scale(.96)}
+.truck svg{width:100%;height:100%}
+.truck.hit{border-color:#a32d20;box-shadow:0 0 0 3px #fd6c44}
+.tip{display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#62492e;text-align:center;margin:0;min-width:0}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:8;overflow:hidden}
+.fx{position:absolute;top:0;left:0;pointer-events:none;transform-origin:center;will-change:transform,opacity}
+.fx svg{width:100%;height:100%;filter:drop-shadow(0 2px 1px #563b322c)}
+.comic,.quip{position:absolute;white-space:nowrap;font-weight:1000;text-align:center;transform:translate(-50%,-50%) rotate(-7deg);border:2px solid #55311e;box-shadow:0 4px 5px #43241144}
+.comic{left:50%;top:38%;max-width:90%;background:#ffcc5e;font-size:clamp(22px,7vw,33px);color:#582519;border-width:3px;padding:6px 12px;border-radius:11px 5px 13px 6px;z-index:10}
+.quip{background:#fff2c1;padding:2px 7px;border-radius:11px;font-size:12px;z-index:9}
+dialog{max-width:min(346px,calc(100vw - 32px));width:100%;border:3px solid #644228;border-radius:15px;background:#fff2d1;color:var(--ink);padding:0;box-shadow:0 17px 38px #172d27a3;text-align:center}
+dialog::backdrop{background:#1b352baa}
+.modal-cap{height:12px;background:repeating-linear-gradient(90deg,#295941 0 22px,#ffc87a 22px 44px);border-bottom:2px solid #745036}
+.modal-content{padding:15px 18px 19px}.modal-art{width:64px;height:60px;margin:0 auto 5px}
+dialog h2{font-size:26px;justify-content:center;color:#56371e}
+dialog p{margin:9px 0 14px;font-size:13px;line-height:1.5;color:#644631}
+.modal-buttons{display:flex;justify-content:center;gap:7px}
+.action{padding:9px 11px;border-radius:8px;background:#f6d9a4;border:2px solid #805630;font-size:13px;font-weight:900}
+.action.main{background:#21543d;color:#fff1ce;border-color:#163629}
+.stats{display:flex;justify-content:center;gap:12px;margin:10px 0 14px;font-size:11px;color:#66472a}
+.stats b{display:block;font-size:19px;color:#2b5140;font-variant-numeric:tabular-nums}
+@keyframes arrowHop{to{translate:2px 0}}
+@media(max-height:660px){.mast{padding-block:5px}.levels{padding-bottom:4px}.level{padding-block:4px}.awning{height:7px}.market{grid-template-rows:29px minmax(0,1fr) 17px}.services{grid-template-rows:22px minmax(0,1fr);padding-bottom:4px}.yard{grid-template-rows:25px minmax(0,1fr) 21px}.counter span{font-size:8px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}.truck.ready .direction{animation:none}}
+</style>
+</head>
+<body>
+<main id="game">
+ <header>
+  <div class="mast"><div class="brand"><span id="brand-art"></span><h1>早市堵车拉货</h1></div><div class="tools"><button class="tool" id="sound" aria-label="音效" aria-pressed="true"></button><button class="tool" id="reset" aria-label="重玩"></button></div></div>
+  <nav class="levels" aria-label="关卡"><button class="level" data-level="0"><b>第1关</b> 通车开张</button><button class="level" data-level="1"><b>第2关</b> 早市大堵车</button></nav>
+  <div class="awning"></div>
+ </header>
+ <section class="market" aria-label="街坊队伍">
+  <div class="section-head"><h2><span id="crowd-art"></span>街坊排队</h2><div id="demand"></div></div>
+  <div class="plaza"><div id="crowd"></div></div>
+  <div class="counter"><span>队首 · 在此领货</span></div>
+ </section>
+ <section class="services" aria-label="服务位">
+  <div class="service-heading"><h2>派货摊位</h2><strong id="live-chain" hidden></strong><span id="capacity"></span></div><div id="stalls"></div>
+ </section>
+ <section class="yard" aria-label="停车货场">
+  <div class="section-head"><h2><span id="yard-art"></span>停车货场</h2><span class="yard-status" id="yard-status"></span></div>
+  <div id="lot"><div id="grid"></div></div>
+  <p class="tip" id="tip" aria-live="polite"></p>
+ </section>
+ <div id="fx" aria-hidden="true"></div>
+ <dialog id="dialog" aria-labelledby="modal-title"><div class="modal-cap"></div><div class="modal-content" id="modal-content"></div></dialog>
+</main>
+
+<script>
+const GOODS = {
+ E:{name:'鸡蛋', light:'#ffe280', main:'#efb642', shade:'#ba7526', wash:'#f7d77b'},
+ M:{name:'牛奶', light:'#bedff6', main:'#70afdf', shade:'#3f77a7', wash:'#a9d4ed'},
+ G:{name:'青菜', light:'#cde981', main:'#8fbc50', shade:'#528438', wash:'#c3db8e'}
+};
+const icon = (contents, box='0 0 24 24', cls='') =>
+ '<svg aria-hidden="true" viewBox="'+box+'" class="'+cls+'">'+contents+'</svg>';
+const draw = {
+ E:'<path d="M6 18C2 15 7 4 11 4c4 0 8 10 6 14-2 4-9 4-11 0Z" fill="#fff3c2"/><path d="M9 21c8 2 13-1 12-5-.6-4-3-8-6-8" fill="#f6b952"/><path d="m8 11 2-3" stroke="#fffef1"/>',
+ M:'<path d="M7 8 10 3h8l2 5v13H5V9Z" fill="#ecf7f9"/><path d="m5 9 6-2 6 2v12H5Z" fill="#8dc5ec"/><path d="M11 7v-4m6 7 3-2M8 16c0-1 2-3 2-3s2 2 2 3a2 2 0 0 1-4 0Z" fill="#fff"/>',
+ G:'<path d="M12 21C7 19 2 13 4 8c1-2 4-2 5-1-1-4 2-6 5-4 2 1 2 3 2 4 3-2 6 1 5 4-1 5-6 8-9 10Z" fill="#9ac859"/><path d="M12 22c2-5 3-10 1-15m0 10-5-5m6 3 4-4" fill="none" stroke="#547935"/>',
+ reset:'<path d="M6 8H2V4m.5 4a9 9 0 1 1 0 9" fill="none"/>',
+ on:'<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" fill="none"/>',
+ off:'<path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="m16 9 5 6m0-6-5 6" fill="none"/>',
+ empty:'<path d="M5 10h14l-2 10H7zM8 10l4-6 4 6M9 13v4m3-4v4m3-4v4" fill="none"/>',
+ lock:'<rect x="6" y="10" width="12" height="10" rx="2" fill="#ead9aa"/><path d="M9 10V7a3 3 0 0 1 6 0v3m-3 4v2" fill="none"/>',
+ people:'<path d="M3 20v-3a4 4 0 0 1 4-4h3a4 4 0 0 1 4 4v3zm13-6a4 4 0 0 1 5 4v2h-5" fill="#cc8a52"/><circle cx="8.5" cy="8" r="4" fill="#ffd8a7"/><circle cx="17.5" cy="9" r="3" fill="#edbf88"/>',
+ yard:'<path d="M3 20h18M4 16l4-9h7l5 9zM10 7v9m5-9 2 9" fill="#b4be87"/><path d="M4 4h16" fill="none"/>',
+ sign:'<path d="M3 11v10h18V11M1 10l3-7h16l3 7z" fill="#ffe5a2"/><path d="M3 10h18M8 3l-2 7m6-7v7m4-7 2 7M7 21v-7h5v7m3-7h3v3h-3Z" fill="#91bd84"/>'
+};
+function mark(name, box='0 0 24 24') {
+ const stroke = ['on','off','reset','empty','lock'].includes(name) ? 'currentColor' : '#563a26';
+ return icon('<g stroke="'+stroke+'" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+draw[name]+'</g>',box);
+}
+const hairstyles = [
+ '<path fill="#63403a" d="M9 22C4 19 4 13 9 11 6 5 15 3 18 5c3-6 10-5 13 0 7-2 12 5 8 9 4 5 1 10-4 10l-2-7c-5 4-13 2-17-1l-3 7Z"/><path d="M11 12q4-4 6 0m3-4q5-3 7 1m4 1q4-2 5 1" fill="none" stroke="#ab7460"/>',
+ '<path fill="#a8702c" d="M9 18C0 21 1 14 10 12l4-8q7-4 15 0l5 7c11 1 13 9 4 9z"/><path fill="#eac57b" d="M8 15c5-3 24-5 31 1-9 3-23 3-31-1Z"/><path d="M13 10q10 2 18-1" fill="none" stroke="#bc6735"/>',
+ '<path fill="#c5bbb0" d="M9 22C5 10 10 5 19 4q-5 3-4 10l-2 9m23-1 4-1c2-11-4-15-11-16 4 3 6 8 6 16"/><path d="M10 24h25m-23-1h7v6h-7zm14 0h7v6h-7z" fill="#fbf5cc" fill-opacity=".35"/>',
+ '<path fill="#6b4a37" d="M9 23C6 17 8 9 14 8l-2 13zm25-1-2-12c6 0 9 7 6 13Z"/><path d="M22 7q4-4 8-1" fill="none"/><path d="M17 34q5-2 10 0l-4 2Z" fill="#75452f"/>',
+ '<path fill="#aa523f" d="M7 24C3 10 11 3 23 3c12 0 19 8 16 22l-3 10-6 2 4-10-2-12-17 1-5 19-4-1Z"/><path fill="#dd805b" d="m28 34 7-3 8 2-7 8-4-5-4 7-4-3Z"/><path d="M12 12h.1m6-4h.1m12 1h.1m5 6h.1" stroke="#ffe6a2" stroke-width="3"/>',
+ '<path fill="#46634e" d="M8 20C6 9 12 4 23 4c9 0 15 4 16 12l-5 5z"/><path fill="#77925f" d="M18 17q10-5 22-2 7 3 0 6-10-3-22-4Z"/><path d="M13 12q5-5 11-4" fill="none" stroke="#a8b483"/>'
+];
+const people = [
+ ['卷发大妈','#ffb989','#574238','skirt'],
+ ['草帽阿姨','#efab79','#6d4d36','apron'],
+ ['老花镜大爷','#ffce9b','#63594e','vest'],
+ ['地中海大叔','#eaa675','#62554a','vest'],
+ ['花头巾奶奶','#ffd1a4','#654735','skirt'],
+ ['鸭舌帽老伯','#edba83','#4c5041','apron']
+];
+function personArt(style,type) {
+ const p=people[style], c=GOODS[type], skirt=p[3]==='skirt';
+ return icon(
+ '<ellipse cx="24" cy="68" rx="18" ry="3" fill="#6a472b" opacity=".23"/>'+
+ '<g stroke="#563a2b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round">'+
+ '<path d="m15 54 1 11h5l3-8 2 8h5l2-11" fill="'+p[2]+'"/>'+
+ '<path d="M16 64c-9 1-8 6-2 6h7l1-6Zm10 0v6h8c5-1 3-5-3-6Z" fill="#5b4234"/>'+
+ '<path d="M14 37 8 41l-3 10 5 2 6-10m17-6 6 4 3 10-5 2-6-10" fill="'+c.main+'"/>'+
+ '<path d="M7 48c-5 0-5 7 0 7 4 0 5-5 3-6m29-1c5 0 6 7 1 7-4 0-5-5-3-6" fill="'+p[1]+'"/>'+
+ '<path d="M14 37q9-5 20 0l'+(skirt?'4 20q-14 6-29 0Z':'-1 19q-9 5-20 0Z')+'" fill="'+c.main+'"/>'+
+ '<path d="M15 46q9 5 18-1l2 12q-12 3-22-1Z" fill="'+c.shade+'" opacity=".32" stroke="none"/>'+
+ (p[3]==='apron'?'<path d="M15 42h17v15q-8 4-17 0Z" fill="'+c.light+'"/><path d="M16 36l2 6m13-6-2 6" fill="none"/>':'<path d="m17 36 6 5 8-5" fill="'+c.light+'"/>')+
+ '<path d="M10 21c-6-4-7 6 0 7m26-7c6-4 7 6 0 7" fill="'+p[1]+'"/>'+
+ '<path d="M10 22C8 10 16 6 23 6s15 4 14 16c0 9-6 15-14 15s-13-6-13-15Z" fill="'+p[1]+'"/>'+
+ '<path d="M12 25q2 10 12 10c4 0 8-3 10-6-6 4-13 5-22-4Z" fill="#d87856" stroke="none" opacity=".42"/>'+
+ hairstyles[style]+
+ '<path d="M15 23q2-2 4 0m7 0q2-2 4 0" fill="none"/>'+
+ '<path d="M21 26q3 2 4 0" fill="none" stroke="#99523c"/>'+
+ '<path class="mouth" d="M20 30q3 3 7 0" fill="none"/>'+
+ '<path class="laugh" d="M18 29q5 3 10 0c0 8-10 8-10 0Z" fill="#762e27"/>'+
+ '<path d="M12 28h3m16 0h3" stroke="#df7157"/>'+
+ '<g transform="translate(15 41) scale(.7)">'+draw[type]+'</g>'+
+ '<g class="parcel" transform="translate(11 42)"><rect width="25" height="15" rx="3" fill="#ffdf9a"/><path d="M0 5h25m-12 0v10"/><g transform="translate(6 -1) scale(.59)">'+draw[type]+'</g></g></g>','0 0 48 72');
+}
+const ANGLES={R:0,D:90,L:180,U:270};
+const DIRECTIONS={R:[1,0],D:[0,1],L:[-1,0],U:[0,-1]};
+const DIR_NAMES={R:'向右',D:'向下',L:'向左',U:'向上'};
+function truckArt({type,dir='R',load}, ready) {
+ const c=GOODS[type];
+ const vertical=dir==='U'||dir==='D';
+ const heading={R:'',L:'translate(80 0) scale(-1 1)',U:'',D:'rotate(180 39 26)'}[dir];
+ const body=vertical?
+ '<rect x="20" y="8" width="38" height="39" rx="8" fill="#4c3b31"/>'+
+ '<path d="M24 22v-9q0-9 8-10h14q8 1 8 10v9Z" fill="'+c.shade+'" class="cab"/>'+
+ '<path d="M27 12h24l-4 8H31Z" fill="#ffefd0"/><path d="M28 8h3m16 0h3" stroke="#ffee94"/>'+
+ '<rect x="22" y="22" width="34" height="27" rx="3" fill="'+c.main+'"/>'+
+ '<path d="M25 26v18h28m-24-1h20" fill="none" stroke="'+c.light+'"/>':
+ '<path d="M15 17V12h36v6h9l10 11v11H10V18Z" fill="'+c.shade+'"/>'+
+ '<path d="M15 12l6-5h32l-2 5v19H15Z" fill="'+c.main+'"/>'+
+ '<path d="M15 12h36M18 14h29" stroke="'+c.light+'"/>'+
+ '<path d="M52 19h8l8 9H53Z" fill="'+c.light+'" class="cab"/>'+
+ '<path d="M57 22h3l4 4h-8Z" stroke="none" fill="#fffbe0"/><path d="M68 35h2" stroke="#fff2a3"/>'+
+ '<path d="M52 31h16m-10 3h4" fill="none"/>'+
+ '<path d="M10 36h38l4 4H10Z" fill="'+c.light+'"/>'+
+ '<circle cx="20" cy="40" r="6" fill="#473a32"/><circle cx="59" cy="40" r="6" fill="#473a32"/>'+
+ '<circle cx="20" cy="40" r="2.2" fill="#e4ca91"/><circle cx="59" cy="40" r="2.2" fill="#e4ca91"/>';
+ const labelX=vertical?26:dir==='L'?31:17;
+ const labelY=dir==='U'?26:dir==='D'?8:13;
+ return icon('<ellipse cx="40" cy="46" rx="'+(vertical?21:29)+'" ry="5" fill="#554435" opacity=".30"/>'+
+ '<g class="vbody" stroke="#563b28" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="'+heading+'">'+body+'</g>'+
+ '<g transform="translate('+labelX+' '+labelY+')"><g transform="scale(.67)" stroke="#563b28" stroke-width="2">'+draw[type]+'</g>'+
+ '<text x="13" y="14" font-size="11.5" font-weight="1000" fill="#35261b">×'+load+'</text></g>'+
+ '<circle cx="68" cy="12" r="10" fill="'+(ready?'#fff2a8':'#e1dac1')+'" stroke="#5b4935" stroke-width="1.6"/>'+
+ '<g transform="rotate('+ANGLES[dir]+' 68 12)"><path class="direction" d="M63 12h9m-3.6-4 4 4-4 4" fill="none" stroke="#382b20" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></g>','0 0 81 53');
+}
+</script>
+
+<script id="rules">
+const SHOT_INTERVAL=82;
+const FLIGHT_MS=176;
+const LEVELS=[
+ {name:'通车开张',cols:3,rows:4,queues:['MEEMMM','EEMMMM','EEEMMM','EEEMMM','EEEEMM','EEEEMM'],
+  trucks:[[0,0,'L','E',6],[1,0,'L','M',6],[0,1,'D','M',6],[2,1,'R','E',6],[0,2,'L','E',6],[1,3,'R','M',6]]},
+ {name:'早市大堵车',cols:4,rows:4,queues:['MGGEEGME','MGGEEGME','EGGMMGEE','EGGMMGEE',...Array(4).fill('EEMMGGGE')],
+  trucks:[[0,0,'L','E',6],[2,0,'L','M',5],[3,0,'U','G',6],[2,1,'R','E',6],[3,1,'D','G',6],[0,2,'D','M',5],[2,2,'U','E',6],[0,3,'D','G',6],[1,3,'U','M',6],[2,3,'R','E',6],[3,3,'D','G',6]]}
+].map(level=>({...level,trucks:level.trucks.map(([x,y,dir,type,load],id)=>({x,y,dir,type,load,id}))}));
+function pickLane(count,cursor,matches){
+ for(let offset=0;offset<count;offset++){
+  const col=(cursor+offset)%count;
+  if(matches(col))return col;
+ }
+ return -1;
+}
+function blocker(level, parked, truck) {
+ const [dx,dy]=DIRECTIONS[truck.dir];
+ for(let x=truck.x+dx,y=truck.y+dy;x>=0&&y>=0&&x<level.cols&&y<level.rows;x+=dx,y+=dy){
+   const found=level.trucks.find(other=>parked.has(other.id)&&other.x===x&&other.y===y);
+   if(found)return found;
+ }
+ return null;
+}
+</script>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const field=$('game'), overlay=$('fx'), dialogue=$('dialog');
+const focusedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
+const KEEP_COMBO_MS=1300;
+let state;
+let muted=false;
+try {muted=localStorage.getItem('market-gridlock-sound')==='off';} catch {}
+let audio;
+const delayed=new Set();
+function later(ms,callback){
+ const id=setTimeout(()=>{delayed.delete(id);callback();},ms);
+ delayed.add(id);
+ return id;
+}
+function wakeAudio(){
+ if(muted)return;
+ try {
+  const Context=window.AudioContext||window.webkitAudioContext;
+  if(!Context)return;
+  audio??=new Context();
+  if(audio.state==='suspended')audio.resume().catch(()=>{});
+ } catch {}
+}
+function note(hz,when,duration,volume,wave='sine',sweep=1){
+ if(!audio||audio.state!=='running'||muted)return;
+ const t=audio.currentTime+when;
+ const voice=audio.createOscillator(), amp=audio.createGain();
+ voice.type=wave;
+ voice.frequency.setValueAtTime(hz,t);
+ voice.frequency.exponentialRampToValueAtTime(hz*sweep,t+duration);
+ amp.gain.setValueAtTime(.0001,t);
+ amp.gain.exponentialRampToValueAtTime(volume,t+.006);
+ amp.gain.exponentialRampToValueAtTime(.0001,t+duration);
+ voice.connect(amp);
+ amp.connect(audio.destination);
+ voice.start(t);
+ voice.stop(t+duration+.01);
+}
+function voice(kind,n=0){
+ if(kind==='pop')note([600,670,750,840,945,1000][Math.min(5,Math.floor(n/4))],0,.08,.055,'sine',.47);
+ if(kind==='horn'){note(270,0,.105,.04,'triangle',.91);note(325,.116,.085,.037,'triangle',.86);}
+ if(kind==='depart')note(120,0,.16,.032,'triangle',2.5);
+ if(kind==='win')[392,494,587,784].forEach((f,i)=>{note(f,i*.10,.35,.048,'triangle');note(f/2,i*.1,.28,.020);});
+ if(kind==='rescue')[392,494,587].forEach((f,i)=>note(f,i*.065,.22,.034,'triangle'));
+}
+function soundButton(){
+ $('sound').innerHTML=mark(muted?'off':'on');
+ $('sound').setAttribute('aria-pressed',String(!muted));
+ $('sound').title=muted?'开启音效':'关闭音效';
+}
+const drivingTip='摊位自动派货，空着就能继续开车。';
+function setTip(message, hold=0){
+ if(!hold && performance.now()<state.tipUntil)return;
+ $('tip').textContent=message;
+ if(!hold)return;
+ const until=performance.now()+hold;
+ state.tipUntil=until;
+ later(hold,()=>{if(state.tipUntil===until){state.tipUntil=0;setTip(drivingTip);}});
+}
+function showChain(){
+ const badge=$('live-chain');
+ badge.hidden=state.chain<3;
+ if(badge.hidden)return;
+ badge.textContent='连甩 ×'+state.chain;
+ badge.getAnimations().forEach(a=>a.cancel());
+ if(!focusedMotion.matches)animate(badge,[{transform:'scale(1.15)'},{transform:'scale(1)'}],175,'ease-out');
+}
+function stats(){
+ $('demand').innerHTML='<span>剩余需求</span>'+Object.entries(state.demand)
+  .filter(([type])=>state.levelIndex||type!=='G')
+  .map(([type,count])=>'<span class="demand-item" aria-label="'+GOODS[type].name+count+'">'+mark(type)+'<b>'+count+'</b></span>').join('');
+ const occupied=state.slots.filter(Boolean).length;
+ $('capacity').textContent='已用 '+occupied+' / '+state.capacity+' 位';
+ $('yard-status').textContent=state.parked.size+' 辆待出场';
+}
+function start(levelIndex){
+ for(const id of delayed)clearTimeout(id);
+ delayed.clear();
+ if(dialogue.open)dialogue.close();
+ overlay.replaceChildren();
+ const level=LEVELS[levelIndex];
+ state={levelIndex,level,parked:new Set(level.trucks.map(t=>t.id)),slots:Array(levelIndex?4:3).fill(null),
+   capacity:3,fronts:[],demand:{E:0,M:0,G:0},customers:0,moves:0,bumps:0,phase:'play',
+   started:0,chain:0,best:0,lastHit:0,landed:0,flights:0,tipUntil:0,chainTimer:0};
+ showChain();
+ const crowd=$('crowd');
+ crowd.replaceChildren();
+ crowd.style.setProperty('--cols',level.queues.length);
+ crowd.style.setProperty('--rows',level.queues[0].length);
+ crowd.style.setProperty('--h',levelIndex?'15.4%':'20%');
+ state.fronts=level.queues.map((queue,col)=>Array.from(queue,(type,depth)=>{
+  const look=(col*5+depth*2+Math.floor((col+depth)/3))%people.length;
+  const node=document.createElement('div');
+  node.className='person'+(depth===0?' front':'');
+  node.style.setProperty('--col',col);
+  node.style.setProperty('--depth',depth);
+  node.innerHTML=personArt(look,type);
+  node.title=people[look][0]+' · 要'+GOODS[type].name;
+  crowd.append(node);
+  state.customers++;
+  state.demand[type]++;
+  return {node,type,locked:false};
+ }));
+ document.querySelectorAll('.level').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.level)===levelIndex)));
+ document.body.dataset.level=levelIndex+1;
+ document.body.dataset.phase='play';
+ buildLot();
+ $('stalls').replaceChildren(...state.slots.map(()=>Object.assign(document.createElement('div'),{className:'stall'})));
+ state.slots.forEach((_,i)=>renderSlot(i));
+ stats();
+ setTip('点亮边车辆出场，先看队首要什么。');
+}
+function buildLot(){
+ const grid=$('grid');
+ grid.style.setProperty('--xs',state.level.cols);
+ grid.style.setProperty('--ys',state.level.rows);
+ grid.replaceChildren();
+ const cellCount=state.level.cols*state.level.rows;
+ for(let i=0;i<cellCount;i++){
+  const cell=document.createElement('div');
+  cell.className='cell';
+  const truck=state.level.trucks.find(t=>t.y*state.level.cols+t.x===i);
+  if(truck){
+   const button=document.createElement('button');
+   button.dataset.truck=truck.id;
+   button.type='button';
+   button.addEventListener('click',()=>move(truck,button));
+   cell.append(button);
+  }
+  grid.append(cell);
+ }
+ refreshLot();
+}
+function refreshLot(){
+ for(const button of $('grid').querySelectorAll('.truck,[data-truck]')){
+  const truck=state.level.trucks[Number(button.dataset.truck)];
+  const ready=!blocker(state.level,state.parked,truck);
+  button.className='truck '+(ready?'ready':'blocked');
+  button.innerHTML=truckArt(truck,ready);
+  button.setAttribute('aria-label',GOODS[truck.type].name+' ×'+truck.load+' '+DIR_NAMES[truck.dir]+' '+(ready?'畅通':'被堵'));
+ }
+}
+function renderSlot(index){
+ const el=$('stalls').children[index];
+ const slot=state.slots[index];
+ if(index>=state.capacity){
+  el.className='stall locked';
+  el.innerHTML=mark('lock')+'<small>外援位</small>';
+ }else if(!slot){
+  el.className='stall empty';
+  el.innerHTML=mark('empty')+'<small>空位</small>';
+ }else{
+  el.className='stall loaded';
+  el.style.setProperty('--wash',GOODS[slot.type].wash);
+  el.innerHTML=personArt(5,slot.type).replace('class=""','class="stall-keeper"')+
+   '<strong class="stall-stock">'+mark(slot.type)+'<b>'+slot.left+'</b></strong>';
+ }
+ return el;
+}
+function relative(node){
+ const a=node.getBoundingClientRect(), f=field.getBoundingClientRect();
+ return {x:a.left-f.left+a.width/2,y:a.top-f.top+a.height/2,w:a.width,h:a.height};
+}
+function animate(node,frames,duration,easing='linear'){
+ return node.animate(frames,{duration,easing});
+}
+function fxNode(html,width,height){
+ const fx=document.createElement('div');
+ fx.className='fx';
+ fx.style.width=width+'px';
+ fx.style.height=height+'px';
+ fx.innerHTML=html;
+ overlay.append(fx);
+ return fx;
+}
+function at(x,y,scale=1,rotate=0){
+ return 'translate('+x+'px,'+y+'px) translate(-50%,-50%) scale('+scale+') rotate('+rotate+'deg)';
+}
+function collision(button,front,dx,dy){
+ button.getAnimations().forEach(a=>a.cancel());
+ const here=relative(button), there=relative(front);
+ const reach=box=>dx?Math.min(box.w,box.h*81/53)*.35:Math.min(box.h,box.w*53/81)*.43;
+ const edge=reach(there);
+ const distance=Math.max(6,Math.hypot(here.x-there.x,here.y-there.y)-reach(here)-edge);
+ const x=there.x-dx*edge, y=there.y-dy*edge;
+ const slide=n=>'translate('+dx*n+'px,'+dy*n+'px)';
+ const nudge=focusedMotion.matches?3:distance;
+ animate(button,[{transform:'none'},{transform:slide(nudge),offset:.38},
+  {transform:slide(-7),offset:.72},{transform:'none'}],330,'cubic-bezier(.18,.72,.24,1)');
+ later(105,()=>{
+  if(!front.isConnected)return;
+  front.classList.add('hit');
+  const stamp=String(performance.now());
+  front.dataset.bump=stamp;
+  if(!focusedMotion.matches)animate(front,[{transform:slide(5)},{transform:slide(-3)},{transform:'none'}],155,'ease-out');
+  const spark=fxNode(icon('<path d="m18 2 4 9 10-3-4 9 7 6-11 2-5 10-4-10-11 1 6-9-4-8 9 2Z" fill="#ffce66" stroke="#8d3a23" stroke-width="2"/><path d="M41 9q9 9 0 18m6-23q13 14 0 29" fill="none" stroke="#a7492c" stroke-width="2.5" stroke-linecap="round"/>','0 0 56 37'),53,36);
+  const angle=Math.atan2(dy,dx)*180/Math.PI;
+  animate(spark,[{transform:at(x,y,.64,angle)},{transform:at(x,y,1.06,angle),offset:.32},
+   {transform:at(x,y,1.12,angle),opacity:0}],325,'ease-out');
+  later(330,()=>{spark.remove();if(front.dataset.bump===stamp){front.classList.remove('hit');delete front.dataset.bump;}});
+ });
+}
+function move(truck,button){
+ if(state.phase!=='play'||!state.parked.has(truck.id))return;
+ wakeAudio();
+ state.started ||= performance.now();
+ const obstruction=blocker(state.level,state.parked,truck);
+ const [dx,dy]=DIRECTIONS[truck.dir];
+ if(obstruction){
+  state.bumps++;
+  const front=$('grid').querySelector('[data-truck="'+obstruction.id+'"]');
+  collision(button,front,dx,dy);
+  voice('horn');
+  setTip(DIR_NAMES[truck.dir]+'被'+GOODS[obstruction.type].name+'车挡住了。',1450);
+  return;
+ }
+ const index=state.slots.findIndex((slot,i)=>i<state.capacity&&!slot);
+ if(index<0){
+  setTip('摊位全满，等派完货再开车。');
+  return;
+ }
+ state.moves++;
+ const slot={type:truck.type,left:truck.load,pending:0,arriving:true,cursor:0};
+ state.slots[index]=slot;
+ const source=relative(button), lot=relative($('lot'));
+ state.parked.delete(truck.id);
+ button.remove();
+ refreshLot();
+ const stall=renderSlot(index);
+ stall.style.opacity='.45';
+ stats();
+ voice('depart');
+ setTip(drivingTip);
+ const dest=relative(stall);
+ const edgeX=dx===0?source.x:lot.x+dx*(lot.w/2+source.w*.2);
+ const edgeY=dy===0?source.y:lot.y+dy*(lot.h/2+source.h*.2);
+ const car=fxNode(truckArt(truck,true),source.w,source.h);
+ const speed=focusedMotion.matches?90:245;
+ animate(car,[{transform:at(source.x,source.y)},{transform:at(edgeX,edgeY,.90,dx*5),offset:.5},
+   {transform:at(dest.x,dest.y,.45),opacity:.2}],speed,'cubic-bezier(.36,.12,.3,1)');
+ later(speed,()=>{
+  car.remove();
+  stall.style.opacity='';
+  slot.arriving=false;
+  animate(stall,[{transform:'scale(.91,1.07)'},{transform:'scale(1.04,.94)'},{transform:'none'}],190,'ease-out');
+  pump();
+ });
+}
+function nextCustomer(slot){
+ const col=pickLane(state.fronts.length,slot.cursor,index=>{
+  const person=state.fronts[index][0];
+  return person?.type===slot.type&&!person.locked;
+ });
+ return col<0?null:{person:state.fronts[col][0],col};
+}
+function pump(){
+ if(state.phase!=='play')return;
+ state.slots.forEach((slot,i)=>{if(slot)fire(slot,i);});
+ checkEnd();
+}
+function fire(slot,index){
+ if(slot.arriving||slot.left===0||slot.cooling)return;
+ const target=nextCustomer(slot);
+ if(!target)return;
+ slot.cooling=true;
+ later(SHOT_INTERVAL,()=>{
+  slot.cooling=false;
+  if(state.phase==='play'&&state.slots[index]===slot)fire(slot,index);
+ });
+ const {person,col}=target;
+ slot.cursor=(col+1)%state.fronts.length;
+ person.locked=true;
+ person.node.classList.add('locked');
+ slot.left--;
+ slot.pending++;
+ state.flights++;
+ const stall=$('stalls').children[index];
+ const stock=stall.querySelector('.stall-stock b');
+ stock.textContent=slot.left;
+ animate(stock,[{transform:'scale(1.48)'},{transform:'none'}],130,'ease-out');
+ const keeper=stall.querySelector('.stall-keeper');
+ keeper.getAnimations().forEach(a=>a.cancel());
+ animate(keeper,[{transform:'translateY(1px) scale(1.12,.84)'},{transform:'translateY(-3px) scale(.93,1.13)'},{transform:'none'}],140,'ease-out');
+ stall.classList.add('firing');
+ const a=relative(stall), b=relative(person.node);
+ const endY=b.y+b.h*.12;
+ const bundle=fxNode(mark(person.type),21,21);
+ const arc=focusedMotion.matches?12:30+Math.abs(b.x-a.x)*.20;
+ const frames=Array.from({length:7},(_,i)=>{
+  const t=i/6;
+  return {transform:at(a.x+(b.x-a.x)*t,a.y+(endY-a.y)*t-4*arc*t*(1-t),.76+t*.39,30*(t-.5))};
+ });
+ animate(bundle,frames,FLIGHT_MS);
+ voice('pop',state.chain);
+ later(FLIGHT_MS,()=>{
+  bundle.remove();
+  state.flights--;
+  slot.pending--;
+  finishDelivery(col,person,b.x,endY);
+  if(!slot.left&&!slot.pending){
+   state.slots[index]=null;
+   renderSlot(index);
+  }else if(!slot.pending)stall.classList.remove('firing');
+  stats();
+  pump();
+ });
+}
+function finishDelivery(col,person,x,y){
+ const queue=state.fronts[col];
+ queue.shift();
+ queue.forEach(({node},depth)=>{
+  node.style.setProperty('--depth',depth);
+  node.classList.toggle('front',depth===0);
+ });
+ state.demand[person.type]--;
+ state.customers--;
+ const now=performance.now();
+ state.chain=now-state.lastHit<KEEP_COMBO_MS?state.chain+1:1;
+ state.lastHit=now;
+ state.best=Math.max(state.best,state.chain);
+ showChain();
+ clearTimeout(state.chainTimer);
+ delayed.delete(state.chainTimer);
+ state.chainTimer=later(KEEP_COMBO_MS,()=>{$('live-chain').hidden=true;});
+ state.landed++;
+ const b=relative(person.node);
+ person.node.classList.add('happy');
+ const jump=fxNode(person.node.innerHTML,b.w,b.h);
+ jump.firstElementChild.querySelectorAll('.laugh,.parcel').forEach(el=>el.style.opacity='1');
+ jump.firstElementChild.querySelector('.mouth').style.opacity='0';
+ person.node.remove();
+ const side=col<state.fronts.length/2?-1:1;
+ animate(jump,[{transform:at(b.x,b.y)},
+  {transform:at(b.x+side*19,b.y-16,1.11,side*9),offset:.37},
+  {transform:at(side<0?-25:field.clientWidth+25,b.y-26,.60,side*17),opacity:0}],focusedMotion.matches?175:440,'ease-in');
+ later(460,()=>jump.remove());
+ burst(x,y,person.type);
+ if([8,15,25].includes(state.chain)){
+  overlay.querySelector('.comic')?.remove();
+  message('comic',state.chain===25?'早市爆单！ ×25':'连甩 ×'+state.chain+'！',x,y,850);
+ }else if(state.landed%13===5){
+  message('quip',state.landed%2?'抢到了！':'真新鲜！',x,y-20,530);
+ }
+}
+function burst(x,y,type){
+ const c=GOODS[type];
+ const count=focusedMotion.matches?3:6;
+ for(let i=0;i<count;i++){
+  const path=type==='G'?'M2 7Q3 1 10 1Q12 10 2 7Z':'M6 0 8 4 12 5 8 8 7 12 4 8 0 7 4 4Z';
+  const star=fxNode(icon('<path d="'+path+'" fill="'+(i%2?c.main:c.light)+'" stroke="'+c.shade+'" stroke-width="1"/>','0 0 12 12'),9,9);
+  const theta=i*(2*Math.PI/count)+Math.random()*.45;
+  const radius=14+Math.random()*16;
+  animate(star,[{transform:at(x,y,.5)},{transform:at(x+Math.cos(theta)*radius,y+Math.sin(theta)*radius,1,90),offset:.58},
+   {transform:at(x+Math.cos(theta)*radius*1.2,y+Math.sin(theta)*radius+9,.2,140),opacity:0}],260,'ease-out');
+  later(265,()=>star.remove());
+ }
+}
+function message(style,label,x,y,ms){
+ const el=document.createElement('div');
+ el.className=style;
+ el.textContent=label;
+ if(style==='quip'){
+  el.style.left=Math.max(40,Math.min(field.clientWidth-40,x))+'px';
+  el.style.top=y+'px';
+ }
+ overlay.append(el);
+ animate(el,[{transform:'translate(-50%,-31%) rotate(-12deg) scale(.72)'},{transform:'translate(-50%,-54%) rotate(-6deg) scale(1.08)',offset:.19},
+  {transform:'translate(-50%,-58%) rotate(-6deg)',offset:.78},{transform:'translate(-50%,-78%) rotate(-6deg)',opacity:0}],ms,'ease-out');
+ later(ms,()=>el.remove());
+}
+function checkEnd(){
+ if(state.phase!=='play')return;
+ if(!state.customers&&!state.parked.size&&state.slots.every(slot=>!slot)){
+  showEnd('win');
+  return;
+ }
+ const parkedSlots=state.slots.slice(0,state.capacity);
+ if(parkedSlots.every(slot=>slot&&!slot.arriving&&!slot.pending)&&
+   !parkedSlots.some(slot=>slot.left&&nextCustomer(slot))){
+  showEnd(state.levelIndex===1&&state.capacity===3?'rescue':'lose');
+ }
+}
+function showEnd(kind){
+ state.phase=kind;
+ document.body.dataset.phase=kind;
+ const time=Math.max(1,Math.round((performance.now()-state.started)/1000));
+ const replay='<button class="action" data-action="repeat">重玩本关</button>';
+ let title,copy,actions,score='',art=mark('sign');
+ if(kind==='win'){
+  title='收摊战报';
+  copy='街坊都抱着货回家了，货场也清空了。';
+  actions=state.levelIndex===0?replay+'<button class="action main" data-action="next">下一关</button>':'<button class="action main" data-action="repeat">再开一市</button>';
+  score='<div class="stats"><div><b>'+time+' 秒</b>用时</div><div><b>×'+state.best+'</b>最长连甩</div><div><b>'+state.moves+' 辆</b>送货车</div></div>';
+  voice('win');
+ }else if(kind==='rescue'){
+  title='外援救场';
+  copy='三个摊位都卡住了。免费加一个外援位，把队首最需要的货拉进来。';
+  const needs=Array.from(new Set(state.fronts.map(q=>q[0]?.type).filter(Boolean))).map(t=>GOODS[t].name);
+  copy+=' 队首正等'+needs.join('、')+'。';
+  actions=replay+'<button class="action main" data-action="rescue">免费开第 4 位</button>';
+  art=truckArt({type:'E',load:6},true);
+  voice('rescue');
+ }else{
+  title='摊位卡住了';
+  copy=(state.capacity===4?'四个摊位都空不出来了。':'三个摊位都空不出来了。')+'重开后，先腾出队首急需的货。';
+  actions='<button class="action main" data-action="repeat">重玩本关</button>';
+  art=mark('lock');
+ }
+ $('modal-content').innerHTML='<div class="modal-art">'+art+'</div><h2 id="modal-title">'+title+'</h2><p>'+copy+'</p>'+score+'<div class="modal-buttons">'+actions+'</div>';
+ dialogue.showModal();
+}
+dialogue.addEventListener('cancel',event=>event.preventDefault());
+dialogue.addEventListener('click',event=>{
+ const action=event.target.closest('button')?.dataset.action;
+ if(!action)return;
+ wakeAudio();
+ if(action==='repeat')start(state.levelIndex);
+ if(action==='next')start(1);
+ if(action==='rescue'&&state.phase==='rescue'){
+  state.capacity=4;
+  state.phase='play';
+  document.body.dataset.phase='play';
+  dialogue.close();
+  renderSlot(3);
+  stats();
+  setTip('外援来了！把队首急需的货拉进来。');
+  voice('rescue');
+ }
+});
+$('brand-art').innerHTML=mark('sign');
+$('crowd-art').innerHTML=mark('people');
+$('yard-art').innerHTML=mark('yard');
+$('reset').innerHTML=mark('reset');
+$('reset').onclick=()=>{wakeAudio();start(state.levelIndex);};
+$('sound').onclick=()=>{
+ muted=!muted;
+ try{localStorage.setItem('market-gridlock-sound',muted?'off':'on');}catch{}
+ soundButton();
+ wakeAudio();
+};
+document.querySelectorAll('.level').forEach(b=>b.onclick=()=>{wakeAudio();start(Number(b.dataset.level));});
+soundButton();
+start(new URLSearchParams(location.search).get('level')==='2'?1:0);
+</script>
+</body>
+</html>
