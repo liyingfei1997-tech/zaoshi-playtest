@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#244d3d">
+<meta name="zaoshi-version" content="1.2">
 <title>早市抢货架</title>
 <style>
 :root{color-scheme:light;--ink:#4a2d22;--green:#244d3d;--yellow:#ffcc63;--paper:#fff3d9;--red:#b83f2d;--line:#795039;font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:var(--ink);background:#e8d4ac}
@@ -38,9 +39,8 @@ h1{font-family:"STKaiti","KaiTi","Kaiti SC",serif;font-size:clamp(29px,8vw,39px)
 .heat-fill{height:100%;background:linear-gradient(90deg,#f88b42,#ffd258 64%,#fff0a5);transform:scaleX(0);transform-origin:left;will-change:transform}
 .mult{width:25px;text-align:right;color:#ffda86;font-variant-numeric:tabular-nums}
 .reward-row{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:10px;font-weight:800;white-space:nowrap}
-.reward-row strong:last-child{margin-left:auto;color:#ffdc8f;font-variant-numeric:tabular-nums}
+#reward-active{margin-left:auto;color:#ffce78}.reward-row.hot #reward-active{background:#ffce78;color:#5d321f;border-radius:4px;padding:1px 4px}
 .reward-dots{display:inline-flex;gap:4px}.reward-dots i{width:8px;height:8px;border:1px solid #fdcf79;border-radius:50%}.reward-dots i.earned{background:#ffcf69}
-#reward-active{color:#ffce78}.reward-row.hot #reward-active{background:#ffce78;color:#5d321f;border-radius:4px;padding:1px 4px}
 .crowd{position:relative;display:flex;align-items:end;justify-content:center;margin:6px 14px 0;min-height:0;background:radial-gradient(ellipse at bottom,#f6cf8270,transparent 72%);overflow:hidden}
 .crowd:after{content:"";height:7px;position:absolute;bottom:0;inset-inline:0;background:linear-gradient(#f0bb72 0 24%,#bc7b42 25% 100%);border:1.5px solid var(--line);border-radius:3px;box-shadow:0 -2px 10px #94592c26}
 .order-card{width:33.333%;height:100%;position:relative;min-width:0}
@@ -63,13 +63,14 @@ h1{font-family:"STKaiti","KaiTi","Kaiti SC",serif;font-size:clamp(29px,8vw,39px)
 .aisle{margin:0 13px;min-height:33px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px;color:#563c29}
 .aisle strong{font-size:12px;font-weight:900;color:#2f533d;white-space:nowrap;display:flex;align-items:center;gap:5px}.aisle svg{width:15px;height:15px}.guide{width:clamp(105px,41vw,170px);font-size:11px;font-weight:650;text-align:right;line-height:1.2;margin:0}.guide.attention{color:#9a3424}
 .combo-slot{display:grid;place-items:center;min-width:0}
+.guide.is-selecting{white-space:nowrap}
 .rack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(var(--rows,3),minmax(0,1fr));gap:5px;padding:8px;margin:0 11px 0;border:2px solid #633d29;border-radius:9px 9px 6px 6px;background:repeating-linear-gradient(92deg,#9b6035 0px,#a96b3a 3px,#a46436 7px,#ae7444 14px);box-shadow:inset 0 2px #f6ce8b,inset 3px 0 #cc8e54,inset -3px 0 #c98b50,0 4px 0 #6f462e,0 8px 11px #7c4e3633;touch-action:none;min-height:0}
 .bin{min-width:0;min-height:0;position:relative;border:2px solid #704427;border-radius:5px 5px 3px 3px;background:linear-gradient(167deg,#d8a367 0%,#e7ba82 46%,#f4cf98 47%,#edc387 75%);box-shadow:inset 0 3px 7px #71391442;touch-action:none;isolation:isolate}
 .bin::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#9b633b66,transparent 13%,transparent 88%,#a4734855),linear-gradient(8deg,transparent 68%,#9a62352c 69%,transparent 71%);pointer-events:none}
 .bin::after{content:"";position:absolute;inset:auto -2px -2px;height:15%;min-height:9px;max-height:15px;border:1.5px solid #805035;background:repeating-linear-gradient(3deg,#c58850 0 3px,#d79e62 4px 7px);border-radius:2px;box-shadow:inset 0 2px #efc486;pointer-events:none;z-index:3}
-.bin[data-accept="yes"]{background:#e9dc92;box-shadow:inset 0 0 0 3px #3b6846,inset 0 0 14px #fff4af;z-index:5}
+.bin[data-accept="yes"],.bin[data-select-target]{background:#e9dc92;box-shadow:inset 0 0 0 3px #3b6846,inset 0 0 14px #fff4af;z-index:5}
 .bin[data-accept="no"]{box-shadow:inset 0 0 0 3px #b34430}
-.bin[data-accept="yes"]::after{background:#86a765;border-color:#33513a;box-shadow:inset 0 2px #c6d49a}
+.bin[data-accept="yes"]::after,.bin[data-select-target]::after{background:#86a765;border-color:#33513a;box-shadow:inset 0 2px #c6d49a}
 .bin[data-clear="true"]{z-index:4;animation:rack-flash .35s ease both}
 .bin.is-empty .compartment{opacity:.48}
 .compartment{position:absolute;left:3%;right:3%;bottom:14%;height:29%;display:grid;grid-template-columns:repeat(3,1fr);align-items:end;pointer-events:none}
@@ -86,12 +87,13 @@ h1{font-family:"STKaiti","KaiTi","Kaiti SC",serif;font-size:clamp(29px,8vw,39px)
 .goods svg{width:121%;height:100%;max-height:48px;filter:drop-shadow(0 3px 1px #653a3560);overflow:visible}
 .goods.wanted:not(.chosen){background:radial-gradient(ellipse at 50% 66%,#ffe88a9c,transparent 75%)}
 .goods.wanted svg{filter:drop-shadow(0 0 2px #fff4b3) drop-shadow(0 0 4px #ffce53) drop-shadow(0 3px 1px #653a353e)}
+.goods.wanted::after{content:"单";position:absolute;top:0;right:1px;min-width:14px;padding:1px 2px;border:1px solid #fff1b9;border-radius:4px;background:#a72f27;color:#fff8e7;font-size:10px;font-weight:900;line-height:1;box-shadow:0 0 0 1px #733229;pointer-events:none}
 .goods.chosen{z-index:2;transform:translateY(-6px) scale(1.08);background:#fff0ac80;box-shadow:inset 0 0 0 1px #955521}
 .goods.chosen svg{filter:drop-shadow(0 3px 1px #64362066)}
 .goods.in-hand,.goods.arriving{visibility:hidden}
 .goods.promoted{animation:promote 245ms cubic-bezier(.2,.7,.25,1.15) both;animation-delay:calc(var(--slot)*19ms)}
 .goods.shuffled{animation:shuffle 290ms cubic-bezier(.15,.75,.23,1) both;animation-delay:calc(var(--slot)*18ms)}
-.goods.scooped{visibility:hidden}
+.goods.scooped,.depth .scooped{visibility:hidden}
 @keyframes promote{0%{transform:translateY(-33%) scale(.74);filter:brightness(.8)}63%{transform:translateY(4%) scale(1.14,.88)}85%{transform:translateY(-4%) scale(.97,1.06)}100%{transform:none}}
 @keyframes shuffle{0%{transform:translate(var(--shift),-18%) rotate(-16deg) scale(.74)}100%{transform:none}}
 @keyframes rack-flash{22%{background:#ffd978;box-shadow:inset 0 0 0 2px #ffefaa}48%{transform:translateX(1.5px)}68%{transform:translateX(-1px)}100%{transform:none}}
@@ -103,6 +105,8 @@ h1{font-family:"STKaiti","KaiTi","Kaiti SC",serif;font-size:clamp(29px,8vw,39px)
 .flight{transform-origin:center;filter:drop-shadow(0 9px 4px #4f281d66)}.flight svg{width:100%;height:100%}
 .particle svg,.sweep svg{width:100%;height:100%}.sweep{filter:drop-shadow(0 4px 2px #7b471348)}.sweep-face{width:52px;height:52px;background:#ffddb0;border:2px solid #71432b;border-radius:50%;padding:1px 5px 0;overflow:hidden}.sweep-face svg{height:119%}
 .pop{font-family:"STKaiti","KaiTi",serif;font-size:clamp(12px,4.1vw,22px);font-weight:950;border:1.5px solid #6a3923;background:#ffd064;color:#702b1d;border-radius:6px;box-shadow:0 2px 0 #854b30;line-height:1;white-space:nowrap;padding:3px 6px}
+.sweep-banner{position:absolute;z-index:1;transform:translateX(-50%) rotate(-3deg);display:grid;gap:4px;padding:7px 12px;border:2px solid #642e1d;border-radius:8px;background:#ffcd63;color:#66251c;box-shadow:0 3px 0 #8b4726,0 6px 12px #50261240;white-space:nowrap;text-align:center}
+.sweep-banner strong{font:900 23px/1 KaiTi,STKaiti,serif}.sweep-banner small{font-size:11px;font-weight:800}
 .veil{position:absolute;inset:0;display:grid;place-items:center;background:#33271eb5;z-index:30;padding:18px}
 .dialog{width:min(100%,340px);border:2px solid #57382a;background:#fff4d8;border-radius:14px;box-shadow:0 6px 0 #5b3628,0 14px 25px #261a1970;padding:19px;text-align:center}
 .dialog-art{width:67px;height:57px;margin:0 auto 4px}.dialog h2{font-family:"STKaiti","KaiTi",serif;font-size:31px;letter-spacing:-.035em;margin:5px 0 7px;color:#315642}.dialog p{font-size:13px;line-height:1.55;margin:0 0 13px}
@@ -132,7 +136,7 @@ h1{font-family:"STKaiti","KaiTi","Kaiti SC",serif;font-size:clamp(29px,8vw,39px)
       <span class="stock">剩余 <b id="stock">36</b> 件</span>
       <div class="heat"><span data-art="flame" aria-hidden="true"></span>连抢热度 <div id="heat" class="heat-track" role="progressbar" aria-label="连抢热度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="heat-fill"></div></div><b class="mult" id="mult">—</b></div>
     </div>
-    <div class="reward-row"><span>满 3 单早市福利</span><span class="reward-dots" role="img" aria-label="已满 0 单"><i></i><i></i><i></i></span><span id="reward-active"></span><strong>得分 <b id="score">0</b></strong></div>
+    <div class="reward-row"><span>满 3 单 · 早市大扫荡</span><span class="reward-dots" role="img" aria-label="已满 0 单"><i></i><i></i><i></i></span><span id="reward-active"></span></div>
   </header>
   <section class="crowd" id="crowd" aria-label="等着抢货的街坊"></section>
   <div class="aisle"><strong><span data-art="shelves" aria-hidden="true"></span>理货区</strong><div class="combo-slot" id="combo-slot"></div><p id="guide" class="guide" aria-live="polite">拖到同一格，3 件同款就开抢</p></div>
@@ -244,7 +248,8 @@ const ShelfRules = (() => {
       ? board.flatMap(([source], from) => from !== to && source.includes(front[0]) ? [{type:front[0],from,to}] : [])
       : []);
   }
-  function helpGroup(board) {
+  function helpGroup(board, orders, sweep = false) {
+    const wanted = activeWishes(orders);
     const groups = new Map();
     board.forEach((shelf, bin) => shelf.forEach((layer, depth) => layer.forEach((type, slot) => {
       if (!groups.has(type)) groups.set(type, []);
@@ -256,7 +261,17 @@ const ShelfRules = (() => {
     });
     const depthCost = group => group.reduce((sum, item) => sum + item.depth, 0);
     const spread = group => new Set(group.map(item => item.bin)).size;
-    return candidates.sort((a,b) => depthCost(a) - depthCost(b) || spread(a) - spread(b))[0] || [];
+    const priority = group => Number(wanted.has(group[0].type) === sweep);
+    return candidates.sort((a,b) => priority(a) - priority(b) || depthCost(a) - depthCost(b) || spread(a) - spread(b))[0] || [];
+  }
+  function removeGroup(board, group) {
+    group.slice().sort((a,b) => b.slot-a.slot).forEach(({bin,depth,slot}) => board[bin][depth].splice(slot,1));
+    const promoted = new Set();
+    for (const bin of new Set(group.map(item => item.bin))) {
+      if (replenish(board[bin])) promoted.add(bin);
+      board[bin] = board[bin].filter((layer,i) => i === 0 || layer.length);
+    }
+    return promoted;
   }
   function shuffleFronts(board, random = Math.random) {
     const fronts = board.map(shelf => shelf[0]);
@@ -293,6 +308,9 @@ const ShelfRules = (() => {
     next.forEach((front,i) => { board[i][0] = front; });
   }
   const wishTypes = Array.from('ECMTASBR');
+  function activeWishes(orders) {
+    return new Set(orders.slots.filter(slot => slot && !slot.claimed).map(slot => slot.type));
+  }
   function refillOrders(orders, now) {
     const shown = Object.fromEntries(wishTypes.map(type => [type,0]));
     orders.slots.forEach(slot => { if(slot && !slot.claimed) shown[slot.type]++; });
@@ -311,29 +329,31 @@ const ShelfRules = (() => {
     const remaining = Object.fromEntries(wishTypes.map(type => [type,0]));
     board.forEach(shelf => shelf.forEach(layer => layer.forEach(type => { remaining[type]++; })));
     wishTypes.forEach(type => { remaining[type] /= 3; });
-    const orders = { remaining, slots:[null,null,null], cursor:0, nextId:0, fulfilled:0, bonus:0, points:0 };
+    const orders = { remaining, slots:[null,null,null], cursor:0, nextId:0, fulfilled:0, pendingSweeps:0 };
     refillOrders(orders,now);
     return orders;
   }
   function recordGrab(orders, type) {
     const seat = orders.slots.findIndex(slot => slot?.type === type && !slot.claimed);
     orders.remaining[type]--;
-    const points = orders.bonus > 0 ? 6 : 3;
-    orders.points += points;
-    orders.bonus = Math.max(0,orders.bonus-1);
-    if (seat < 0) return { seat, reward:false, points };
+    if (seat < 0) return { seat, reward:false };
     orders.slots[seat].claimed = true;
     orders.fulfilled++;
     const reward = orders.fulfilled%3 === 0;
-    if (reward) orders.bonus = 3;
-    return { seat, reward, points };
+    if (reward) orders.pendingSweeps++;
+    return { seat, reward };
+  }
+  function takeSweep(board, orders) {
+    if (!orders.pendingSweeps) return [];
+    orders.pendingSweeps--;
+    return helpGroup(board,orders,true);
   }
   function releaseOrder(orders, seat, now) {
     orders.slots[seat] = null;
     refillOrders(orders,now);
   }
-  return {levels, boardFor, copy, triple, frontSpace, total, replenish, move, settle, directMoves, helpGroup, shuffleFronts,
-    makeOrders, recordGrab, refillOrders, releaseOrder};
+  return {levels, boardFor, copy, triple, frontSpace, total, replenish, move, settle, directMoves, helpGroup, removeGroup,
+    shuffleFronts, makeOrders, activeWishes, recordGrab, takeSweep, releaseOrder};
 })();
 </script>
 <script id="gameplay">
@@ -342,7 +362,7 @@ const ShelfRules = (() => {
   const $ = selector => document.querySelector(selector);
   const rack = $('#rack'), crowd = $('#crowd'), fx = $('#fx'), guide = $('#guide'), veil = $('#veil');
   const modal = $('.dialog'), stock = $('#stock'), heat = $('#heat'), fill = $('.heat-fill'), mult = $('#mult');
-  const comboSlot = $('#combo-slot'), dots = $('.reward-dots'), reward = $('#reward-active'), score = $('#score');
+  const comboSlot = $('#combo-slot'), dots = $('.reward-dots'), reward = $('#reward-active');
   const tools = Array.from(document.querySelectorAll('[data-tool]'));
   const levelButtons = Array.from(document.querySelectorAll('[data-level]'));
   const game = $('.game');
@@ -354,7 +374,8 @@ const ShelfRules = (() => {
   const heatWindow = 4500;
   const shopperNames = ['周姨','阿芬','钱伯','秀珍','梁叔'];
   const shopperStyles = [0,2,1,3,4];
-  let level, board, bins, orders, selected, drag, previous, uses, started, deadline, chain, best, heatFrame;
+  const cheerTime = 1000;
+  let level, board, bins, orders, selected, drag, previous, uses, started, deadline, chain, best, heatFrame, sweepBanner;
   let liveSound = true, audio;
   try { liveSound = localStorage.getItem('zaoshi-shelf-mute') !== 'yes'; } catch {}
 
@@ -424,7 +445,7 @@ const ShelfRules = (() => {
     return `<button type="button" class="goods${glow}${mode ? ` ${mode}` : ''}${slot === arriving ? ' arriving' : ''}" style="--slot:${slot};--shift:${slot === 1 ? 22 : -20}%" data-slot="${slot}" data-type="${type}" aria-label="${goodsNames[type]}">${art(`good-${type}`)}</button>`;
   }
   function drawOrders() {
-    const wanted = new Set(orders.slots.filter(slot => slot && !slot.claimed).map(slot => slot.type));
+    const wanted = R.activeWishes(orders);
     orders.slots.forEach((order,i) => {
       const card = crowd.children[i];
       const key = order ? String(order.id) : '';
@@ -439,20 +460,21 @@ const ShelfRules = (() => {
       if (order) card.setAttribute('aria-label',order.claimed ? '已领货' : `${shopperNames[shopperStyles[order.id%shopperStyles.length]]}想要${goodsNames[order.type]}`);
       else card.removeAttribute('aria-label');
       card.dataset.wish = order && !order.claimed ? order.type : '';
+      card.toggleAttribute('data-claimed', Boolean(order?.claimed));
     });
     rack.querySelectorAll('.goods').forEach(good => good.classList.toggle('wanted',wanted.has(good.dataset.type)));
-    const progress = orders.fulfilled%3 || (orders.bonus ? 3 : 0);
+    const sweeping = Boolean(sweepBanner?.isConnected);
+    const progress = orders.fulfilled%3 || (orders.pendingSweeps || sweeping ? 3 : 0);
     dots.setAttribute('aria-label',`福利进度 ${progress} / 3，已满足 ${orders.fulfilled} 单`);
     Array.from(dots.children).forEach((dot,i) => dot.classList.toggle('earned',i<progress));
-    reward.textContent = orders.bonus ? `双倍得分 · 余 ${orders.bonus} 次` : '';
-    reward.parentElement.classList.toggle('hot',orders.bonus>0);
-    score.textContent = orders.points;
+    reward.textContent = sweeping ? '已扫走 3 件' : '';
+    reward.parentElement.classList.toggle('hot',sweeping);
   }
-  function orderNote(card, text) {
+  function orderNote(card, text, duration = 530) {
     const space = card.querySelector('.order-note');
     space.innerHTML = `<span class="shout">${text}</span>`;
     const note = space.firstChild;
-    fireIn(530,()=>note.remove());
+    fireIn(duration,()=>note.remove());
   }
   function drawBin(index, mode = '', arriving = -1) {
     const bin = bins[index], shelf = board[index];
@@ -474,7 +496,8 @@ const ShelfRules = (() => {
   }
   function say(text = '', flagged = false) {
     guide.classList.toggle('attention',flagged);
-    guide.textContent = text || (level === 0 ? '3 件同款开抢，金光商品能交单' : '清空前排，后排货品立刻补上');
+    guide.classList.toggle('is-selecting',Boolean(selected));
+    guide.textContent = text || (level === 0 ? '3 件同款开抢，「单」标能交单' : '清空前排，后排货品立刻补上');
   }
   function closeModal() {
     veil.hidden = true;
@@ -499,14 +522,20 @@ const ShelfRules = (() => {
   function inspect() {
     stock.textContent = R.total(board);
     drawTools();
+    syncTargets();
     if (locks.size || !veil.hidden) return;
+    while (orders.pendingSweeps) {
+      const group = R.takeSweep(board,orders);
+      if (group.length) { clearGroup(group,true); return; }
+      drawOrders();
+    }
     if (Number(stock.textContent) === 0) {
       if (orders.slots.some(slot => slot?.claimed)) return;
       const elapsed = Math.max(1,Math.round((performance.now()-started)/1000));
       const time = `${String(Math.floor(elapsed/60)).padStart(2,'0')}:${String(elapsed%60).padStart(2,'0')}`;
       const actions = level === 0 ? [['下一关', () => load(1)],['重玩本关', () => load(level)]]
         : [['重玩本关', () => load(level)],['回到第 1 关', () => load(0)]];
-      showModal({ title:'早市扫光战报', emblem:'basket', detail:`${R.levels[level].name} · 满足 ${orders.fulfilled} 单 · 得分 ${orders.points}`,
+      showModal({ title:'早市扫光战报', emblem:'basket', detail:`${R.levels[level].name} · 满足 ${orders.fulfilled} 单`,
         stats:`<dl class="results"><div><dt>用时</dt><dd>${time}</dd></div><div><dt>最高连抢</dt><dd>×${best}</dd></div></dl>`, actions });
     } else if (R.frontSpace(board) === 0 && !board.some(shelf => R.triple(shelf[0]))) {
       const actions = [['help','大妈帮抢'],['shuffle','重排货架'],['undo','撤回一步']]
@@ -522,6 +551,7 @@ const ShelfRules = (() => {
     timers.clear();
     locks.clear();
     fx.replaceChildren();
+    sweepBanner = null;
     comboSlot.replaceChildren();
     crowd.innerHTML = '<div class="order-card"></div>'.repeat(3);
   }
@@ -548,9 +578,13 @@ const ShelfRules = (() => {
   function clearSelection() {
     if (selected) bins[selected.from]?.querySelector('.chosen')?.classList.remove('chosen');
     selected = null;
+    syncTargets();
   }
   function canDrop(index, from) {
     return Number.isInteger(index) && index !== from && !locks.has(index) && board[index][0].length < 3;
+  }
+  function syncTargets() {
+    bins?.forEach((bin,i) => bin.toggleAttribute('data-select-target',Boolean(selected && canDrop(i,selected.from))));
   }
   function addEffect(className, contents, rect) {
     const node = document.createElement('div');
@@ -607,9 +641,8 @@ const ShelfRules = (() => {
       guest.innerHTML = art(`guest-${who}-cheer`);
       card.classList.remove('nudge','arrive');
       card.classList.add('cheer');
-      orderNote(card,result.reward ? '三单齐了，福利来啦！' : ['正等这口呢！','哎哟，来得正好！','正好带回家！'][result.seat]);
-      if (result.reward) tone([784,988,1175,1568],.2,.12,.065,'sine');
-      fireIn(530,()=>{
+      orderNote(card,result.reward ? '三单齐了，福利来啦！' : ['正等这口呢！','哎哟，来得正好！','正好带回家！'][result.seat],cheerTime);
+      fireIn(cheerTime,()=>{
         card.classList.remove('cheer');
         card.classList.add('depart');
         fireIn(motion.matches ? 25 : 175,()=>{
@@ -653,7 +686,7 @@ const ShelfRules = (() => {
     if (seat < 0) targets.forEach((item,i) => {
       if (!item?.isConnected) return;
       const rect = item.getBoundingClientRect();
-      const prize = addEffect('flight',item.innerHTML,rect);
+      const prize = addEffect('flight',art(`good-${result.type}`),rect);
       item.classList.add('scooped');
       const offset = i*8;
       finishEffect(prize,[
@@ -767,27 +800,45 @@ const ShelfRules = (() => {
       inspect();
       return;
     }
-    const group = R.helpGroup(board);
+    const group = R.helpGroup(board,orders);
+    if (!group.length) { uses.help++; inspect(); return; }
+    clearGroup(group,false);
+  }
+  function celebrateSweep() {
+    sweepBanner?.remove();
+    const arena = rack.getBoundingClientRect();
+    const banner = addEffect('sweep-banner','<strong>早市大扫荡！</strong><small>满 3 单福利 · 大妈帮你扫空 3 件！</small>',
+      {left:arena.left+arena.width/2,top:arena.top+12});
+    sweepBanner = banner;
+    if (!motion.matches) animate(banner,[{transform:'translateX(-50%) scale(.72)'},{transform:'translateX(-50%) rotate(-3deg) scale(1.07)',offset:.68},{transform:'translateX(-50%) rotate(-3deg)'}],220);
+    tone([784,988,1175,1568],.2,.12,.065,'sine');
+    fireIn(1000,()=>{
+      banner.remove();
+      if (sweepBanner === banner) drawOrders();
+    });
+  }
+  function clearGroup(group, sweep) {
     const affected = Array.from(new Set(group.map(item => item.bin)));
-    if (!affected.length) { uses.help++; inspect(); return; }
-    say('大妈出手，直接帮抢 3 件');
+    if (drag && affected.includes(drag.from)) cancelDrag();
+    if (selected && affected.includes(selected.from)) { clearSelection(); say(); }
     affected.forEach(index => {
       locks.add(index);
       bins[index].dataset.clear = 'true';
     });
-    const targets = group.map(item => item.depth === 0 ? bins[item.bin].querySelector(`[data-slot="${item.slot}"]`) : null);
+    const targets = group.map(({bin,depth,slot}) => depth === 0
+      ? bins[bin].querySelector(`[data-slot="${slot}"]`)
+      : bins[bin].querySelectorAll(depth === 1 ? '.depth:not(.farthest) svg' : '.farthest svg')[slot]);
+    if (sweep) celebrateSweep();
     burst(affected[0],registerGrab(group[0].type),targets);
+    if (!sweep) say('大妈帮抢，扫走 3 件');
+    const promoted = R.removeGroup(board,group);
     inspect();
     fireIn(motion.matches ? 115 : 350,() => {
-      group.slice().sort((a,b) => b.slot-a.slot).forEach(item => board[item.bin][item.depth].splice(item.slot,1));
       affected.forEach(index => {
-        const shelf = board[index];
-        const promoted = R.replenish(shelf);
-        board[index] = shelf.filter((layer,i) => i === 0 || layer.length);
         locks.delete(index);
         delete bins[index].dataset.clear;
-        drawBin(index,promoted ? 'promoted' : '');
-        scan(index,promoted && !motion.matches ? 85 : 0);
+        drawBin(index,promoted.has(index) ? 'promoted' : '');
+        scan(index,promoted.has(index) && !motion.matches ? 85 : 0);
       });
       inspect();
     });
@@ -806,13 +857,14 @@ const ShelfRules = (() => {
       if (source && moveItem(from,sourceSlot,index,source.getBoundingClientRect(),'tap',withKeyboard)) return;
       clearSelection();
     }
-    if (selected && selected.from !== index && slot === null) { say('这格已满，换个有空位的货架',true); return; }
+    if (selected && selected.from !== index && slot === null) { say('这格已满，点绿框放下',true); return; }
     const same = selected?.from === index && selected.slot === slot;
     clearSelection();
     if (item && !same) {
       selected = {from:index,slot};
       item.classList.add('chosen');
-      say(`已选${goodsNames[item.dataset.type]}，点一个有空位的货架`);
+      syncTargets();
+      say('点绿框空位放下');
       tone([458],.064,.065);
     } else say();
   }
