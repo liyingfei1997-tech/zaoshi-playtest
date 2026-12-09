@@ -1,0 +1,968 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#244d3d">
+<title>早市抢货架</title>
+<style>
+:root{color-scheme:light;--ink:#4a2d22;--green:#244d3d;--yellow:#ffcc63;--paper:#fff3d9;--red:#b83f2d;--line:#795039;font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color:var(--ink);background:#e8d4ac}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:radial-gradient(ellipse at 50% 45%,#fff0cc 0,#ead9b5 60%,#d8bd92 100%);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;padding:0;touch-action:manipulation}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid #d88024;outline-offset:2px}
+button[aria-disabled="true"]{cursor:default}
+[hidden]{display:none!important}
+svg{display:block;overflow:visible;pointer-events:none}
+.defs{position:absolute;width:0;height:0}
+.game{width:min(100%,500px);height:100dvh;max-height:1000px;margin:auto;position:relative;display:grid;grid-template-rows:auto minmax(117px,1fr) auto minmax(0,4.3fr) auto;background-color:#f9edd0;background-image:radial-gradient(#8d633719 .65px,transparent .8px),radial-gradient(#fffaf0 1px,transparent 1.2px);background-size:7px 7px,11px 11px;box-shadow:0 0 72px #63432444;isolation:isolate;padding-bottom:env(safe-area-inset-bottom,0px)}
+.canopy{z-index:3;padding:max(11px,env(safe-area-inset-top)) 15px 11px;background:repeating-linear-gradient(90deg,#28503e 0 32px,#305642 32px 34px,#244b39 34px 66px,#305642 66px 68px);color:#fff1cd;position:relative;border-bottom:2px solid #382d22;box-shadow:0 4px 8px #4a2d2240}
+.canopy:after{content:"";position:absolute;left:0;right:0;bottom:-9px;height:10px;background:radial-gradient(ellipse 17px 9px at 17px 0,#28503e 87%,#382d22 92%,transparent 99%) 0 0/34px 10px repeat-x;pointer-events:none}
+.mast{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.market-mark{flex:0 0 43px;height:43px;padding:6px;border:2px solid #422a20;background:#efb758;border-radius:12px 12px 12px 4px;color:var(--ink);box-shadow:0 2px 0 #162f24}
+.market-mark svg{width:100%;height:100%}
+h1{font-family:"STKaiti","KaiTi","Kaiti SC",serif;font-size:clamp(29px,8vw,39px);line-height:1.05;margin:0 auto 0 0;white-space:nowrap;letter-spacing:-.025em;color:#fff0c5;text-shadow:0 2px #193a2e;font-weight:900}
+.icon-btn{width:38px;height:38px;border:1.5px solid #83a084;border-radius:9px;color:#ffefc8;background:#1d4132;display:grid;place-items:center;flex:none}
+.icon-btn svg{width:20px;height:20px}
+.icon-btn:active{background:#3f694f;transform:translateY(1px)}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.levels button{min-width:0;min-height:33px;background:#305943;color:#f4edcb;border:1.5px solid #8da385;border-radius:8px;font-size:13px;font-weight:750;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:6px}
+.levels button[aria-current="step"]{background:#ffe2a1;color:#4d2e20;border-color:#472b1e;box-shadow:0 2px 0 #163428}
+.level-no{font-size:11px;font-variant-numeric:tabular-nums;padding:1px 4px;border-radius:4px;color:inherit;background:#a4bf9040}
+[aria-current] .level-no{background:#eebd65}
+.metrics{display:grid;grid-template-columns:max-content 1fr;gap:12px;align-items:center;margin-top:9px;font-size:11px;line-height:1}
+.stock{font-weight:700;white-space:nowrap}.stock b{color:#ffda86;font-size:17px;font-variant-numeric:tabular-nums;margin:0 3px}
+.heat{display:flex;align-items:center;gap:5px;min-width:0;font-weight:750;white-space:nowrap}.heat svg{width:15px;height:17px;color:#ffce70}
+.heat-track{flex:1;height:10px;min-width:15px;border:1px solid #8eb196;border-radius:4px;background:#16372a;overflow:hidden}
+.heat-fill{height:100%;background:linear-gradient(90deg,#f88b42,#ffd258 64%,#fff0a5);transform:scaleX(0);transform-origin:left;will-change:transform}
+.mult{width:25px;text-align:right;color:#ffda86;font-variant-numeric:tabular-nums}
+.reward-row{display:flex;align-items:center;gap:6px;margin-top:7px;font-size:10px;font-weight:800;white-space:nowrap}
+.reward-row strong:last-child{margin-left:auto;color:#ffdc8f;font-variant-numeric:tabular-nums}
+.reward-dots{display:inline-flex;gap:4px}.reward-dots i{width:8px;height:8px;border:1px solid #fdcf79;border-radius:50%}.reward-dots i.earned{background:#ffcf69}
+#reward-active{color:#ffce78}.reward-row.hot #reward-active{background:#ffce78;color:#5d321f;border-radius:4px;padding:1px 4px}
+.crowd{position:relative;display:flex;align-items:end;justify-content:center;margin:6px 14px 0;min-height:0;background:radial-gradient(ellipse at bottom,#f6cf8270,transparent 72%);overflow:hidden}
+.crowd:after{content:"";height:7px;position:absolute;bottom:0;inset-inline:0;background:linear-gradient(#f0bb72 0 24%,#bc7b42 25% 100%);border:1.5px solid var(--line);border-radius:3px;box-shadow:0 -2px 10px #94592c26}
+.order-card{width:33.333%;height:100%;position:relative;min-width:0}
+.guest{position:absolute;inset:18px 9% 4px 0;display:flex;align-items:end;justify-content:center;transform-origin:center 95%;animation:peek 3s ease-in-out infinite alternate;animation-delay:var(--delay)}
+.guest svg{width:100%;height:100%;max-height:110px;filter:drop-shadow(0 2px 1px #693c2524)}
+.order-card.cheer .guest{animation:cheer .5s cubic-bezier(.21,.64,.3,1.22) both}
+.order-card.depart .guest{animation:depart .2s ease-in both}
+.order-card.nudge .guest{animation:nudge .38s ease both}
+.order-card.arrive .guest{animation:arrive .25s ease-out both}
+.wish{position:absolute;top:29%;right:3%;width:35px;height:34px;padding:2px 3px 3px;background:#fff2b6;border:1.5px solid #74452c;border-radius:11px 10px 10px 4px;box-shadow:0 2px 0 #9b673a;z-index:1}
+.wish:after{content:"";position:absolute;left:-4px;bottom:3px;width:7px;height:7px;transform:rotate(45deg);background:inherit;border-bottom:1.5px solid #74452c;border-left:1.5px solid #74452c;z-index:-1}
+.wish svg{width:100%;height:100%}
+.order-note{position:absolute;inset:2px 1px auto;min-height:18px;display:grid;place-items:center;z-index:2;pointer-events:none}
+.shout{font-size:10px;line-height:1.2;padding:2px 5px;border:1px solid #7a492e;background:#fff4cc;color:#633a23;border-radius:7px;font-weight:900;white-space:nowrap}
+@keyframes peek{from{transform:rotate(-2deg) translateY(3px)}to{transform:rotate(2deg) translateY(0)}}
+@keyframes cheer{0%,100%{transform:none}33%{transform:translateY(-13%) rotate(-7deg) scale(1.12)}}
+@keyframes depart{to{transform:translateX(27%) scale(.79);opacity:0}}
+@keyframes arrive{from{transform:translateX(-21%) scale(.87);opacity:0}}
+@keyframes nudge{27%,70%{transform:translateY(-3px) rotate(-4deg)}47%{transform:translateY(2px) rotate(4deg)}}
+.aisle{margin:0 13px;min-height:33px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px;color:#563c29}
+.aisle strong{font-size:12px;font-weight:900;color:#2f533d;white-space:nowrap;display:flex;align-items:center;gap:5px}.aisle svg{width:15px;height:15px}.guide{width:clamp(105px,41vw,170px);font-size:11px;font-weight:650;text-align:right;line-height:1.2;margin:0}.guide.attention{color:#9a3424}
+.combo-slot{display:grid;place-items:center;min-width:0}
+.rack{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(var(--rows,3),minmax(0,1fr));gap:5px;padding:8px;margin:0 11px 0;border:2px solid #633d29;border-radius:9px 9px 6px 6px;background:repeating-linear-gradient(92deg,#9b6035 0px,#a96b3a 3px,#a46436 7px,#ae7444 14px);box-shadow:inset 0 2px #f6ce8b,inset 3px 0 #cc8e54,inset -3px 0 #c98b50,0 4px 0 #6f462e,0 8px 11px #7c4e3633;touch-action:none;min-height:0}
+.bin{min-width:0;min-height:0;position:relative;border:2px solid #704427;border-radius:5px 5px 3px 3px;background:linear-gradient(167deg,#d8a367 0%,#e7ba82 46%,#f4cf98 47%,#edc387 75%);box-shadow:inset 0 3px 7px #71391442;touch-action:none;isolation:isolate}
+.bin::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(100deg,#9b633b66,transparent 13%,transparent 88%,#a4734855),linear-gradient(8deg,transparent 68%,#9a62352c 69%,transparent 71%);pointer-events:none}
+.bin::after{content:"";position:absolute;inset:auto -2px -2px;height:15%;min-height:9px;max-height:15px;border:1.5px solid #805035;background:repeating-linear-gradient(3deg,#c58850 0 3px,#d79e62 4px 7px);border-radius:2px;box-shadow:inset 0 2px #efc486;pointer-events:none;z-index:3}
+.bin[data-accept="yes"]{background:#e9dc92;box-shadow:inset 0 0 0 3px #3b6846,inset 0 0 14px #fff4af;z-index:5}
+.bin[data-accept="no"]{box-shadow:inset 0 0 0 3px #b34430}
+.bin[data-accept="yes"]::after{background:#86a765;border-color:#33513a;box-shadow:inset 0 2px #c6d49a}
+.bin[data-clear="true"]{z-index:4;animation:rack-flash .35s ease both}
+.bin.is-empty .compartment{opacity:.48}
+.compartment{position:absolute;left:3%;right:3%;bottom:14%;height:29%;display:grid;grid-template-columns:repeat(3,1fr);align-items:end;pointer-events:none}
+.compartment i{width:75%;height:19%;justify-self:center;border:1px dashed #986535;border-radius:50%;background:#f7cf8b}
+.shelf-layer{position:absolute;inset-inline:3%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);justify-items:center;align-items:end;pointer-events:none}
+.front{top:22%;bottom:12%;z-index:2}
+.depth{top:2%;bottom:43%;filter:brightness(.77) saturate(.75);opacity:.82;transform:scale(.90);transform-origin:50% 86%}
+.depth.farthest{top:0;bottom:63%;filter:brightness(.70) saturate(.62);opacity:.68;transform:scale(.84);transform-origin:50% 82%}
+.depth svg{width:100%;height:100%;max-height:37px;overflow:visible}
+.rack[data-depth="3"] .front{top:52%;bottom:16%}
+.rack[data-depth="3"] .depth{top:26%;height:24%;bottom:auto;transform:none}
+.rack[data-depth="3"] .farthest{top:3%;height:21%}
+.goods{border:0;background:transparent;min-width:0;width:100%;height:min(100%,53px);align-self:end;cursor:grab;pointer-events:auto;touch-action:none;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:end center;position:relative;border-radius:7px}
+.goods svg{width:121%;height:100%;max-height:48px;filter:drop-shadow(0 3px 1px #653a3560);overflow:visible}
+.goods.wanted:not(.chosen){background:radial-gradient(ellipse at 50% 66%,#ffe88a9c,transparent 75%)}
+.goods.wanted svg{filter:drop-shadow(0 0 2px #fff4b3) drop-shadow(0 0 4px #ffce53) drop-shadow(0 3px 1px #653a353e)}
+.goods.chosen{z-index:2;transform:translateY(-6px) scale(1.08);background:#fff0ac80;box-shadow:inset 0 0 0 1px #955521}
+.goods.chosen svg{filter:drop-shadow(0 3px 1px #64362066)}
+.goods.in-hand,.goods.arriving{visibility:hidden}
+.goods.promoted{animation:promote 245ms cubic-bezier(.2,.7,.25,1.15) both;animation-delay:calc(var(--slot)*19ms)}
+.goods.shuffled{animation:shuffle 290ms cubic-bezier(.15,.75,.23,1) both;animation-delay:calc(var(--slot)*18ms)}
+.goods.scooped{visibility:hidden}
+@keyframes promote{0%{transform:translateY(-33%) scale(.74);filter:brightness(.8)}63%{transform:translateY(4%) scale(1.14,.88)}85%{transform:translateY(-4%) scale(.97,1.06)}100%{transform:none}}
+@keyframes shuffle{0%{transform:translate(var(--shift),-18%) rotate(-16deg) scale(.74)}100%{transform:none}}
+@keyframes rack-flash{22%{background:#ffd978;box-shadow:inset 0 0 0 2px #ffefaa}48%{transform:translateX(1.5px)}68%{transform:translateX(-1px)}100%{transform:none}}
+.tools{padding:11px 12px 10px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:stretch}
+.tool{background:#fff5dc;min-height:59px;border:1.5px solid #865a3d;border-radius:11px;display:grid;grid-template-columns:30px auto;grid-template-rows:auto auto;grid-template-areas:"icon label" "icon supply";justify-content:center;align-content:center;align-items:center;column-gap:5px;box-shadow:0 2px 0 #b28557,0 4px 6px #8b5b3133;text-align:left}
+.tool:first-child{background:#f9e2a8}.tool:nth-child(2){background:#e6ebc8}.tool:nth-child(3){background:#f2e0c1}
+.tool svg{grid-area:icon;width:28px;height:30px}.tool strong{grid-area:label;font-size:12px;white-space:nowrap}.tool small{grid-area:supply;font-size:10px;color:#684b33;white-space:nowrap;font-weight:700}.tool[aria-disabled="true"]{filter:saturate(.38);opacity:.66}.tool:not([aria-disabled="true"]):active{transform:translateY(2px);box-shadow:0 1px 0 #b28557}
+.fx{position:fixed;inset:0;overflow:hidden;z-index:20;pointer-events:none}.flight,.particle,.sweep{position:absolute;pointer-events:none;will-change:transform,opacity}
+.flight{transform-origin:center;filter:drop-shadow(0 9px 4px #4f281d66)}.flight svg{width:100%;height:100%}
+.particle svg,.sweep svg{width:100%;height:100%}.sweep{filter:drop-shadow(0 4px 2px #7b471348)}.sweep-face{width:52px;height:52px;background:#ffddb0;border:2px solid #71432b;border-radius:50%;padding:1px 5px 0;overflow:hidden}.sweep-face svg{height:119%}
+.pop{font-family:"STKaiti","KaiTi",serif;font-size:clamp(12px,4.1vw,22px);font-weight:950;border:1.5px solid #6a3923;background:#ffd064;color:#702b1d;border-radius:6px;box-shadow:0 2px 0 #854b30;line-height:1;white-space:nowrap;padding:3px 6px}
+.veil{position:absolute;inset:0;display:grid;place-items:center;background:#33271eb5;z-index:30;padding:18px}
+.dialog{width:min(100%,340px);border:2px solid #57382a;background:#fff4d8;border-radius:14px;box-shadow:0 6px 0 #5b3628,0 14px 25px #261a1970;padding:19px;text-align:center}
+.dialog-art{width:67px;height:57px;margin:0 auto 4px}.dialog h2{font-family:"STKaiti","KaiTi",serif;font-size:31px;letter-spacing:-.035em;margin:5px 0 7px;color:#315642}.dialog p{font-size:13px;line-height:1.55;margin:0 0 13px}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:9px 0 15px}.results div{background:#f3dfb7;border:1px solid #a87f53;border-radius:8px;padding:7px}.results dt{font-size:12px}.results dd{font-weight:900;font-variant-numeric:tabular-nums;font-size:25px;color:#a23f2b;margin:2px 0}
+.dialog-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}.dialog-actions button{flex:1 0 auto;padding:8px;border:1.5px solid #67442d;background:#f6deab;border-radius:8px;font-size:13px;font-weight:800;min-height:40px}.dialog-actions .primary{background:#2b5740;color:#fff4d5}.dialog-actions button:active{transform:translateY(2px)}
+@media(min-width:620px){body{display:grid;place-items:center}.game{height:min(calc(100dvh - 30px),1000px);border:2px solid #805e43;border-radius:17px;overflow:hidden}.canopy{padding-inline:19px}.rack{margin-inline:14px}.tools{padding-inline:15px}.aisle{margin-inline:16px}}
+@media(max-width:350px){.canopy{padding-inline:10px}.mast{gap:6px}.market-mark{height:36px;flex-basis:36px}.icon-btn{width:32px;height:34px}.rack{margin-inline:7px;padding:6px;gap:4px}.tools{gap:5px;padding-inline:8px}.tool{column-gap:2px;grid-template-columns:25px auto}.tool svg{width:23px}.guide{font-size:10px}}
+@media(max-height:675px){.canopy{padding-top:5px;padding-bottom:7px}.mast{margin-bottom:4px}.market-mark{height:34px;flex-basis:34px}.icon-btn{height:33px}.levels button{min-height:27px}.metrics{margin-top:5px}.game{grid-template-rows:auto minmax(78px,.85fr) auto minmax(0,4.6fr) auto}.aisle{min-height:25px}.tools{padding-block:8px 6px}.tool{min-height:43px}.rack{padding:5px;gap:4px}}
+@media(prefers-reduced-motion:reduce){.order-card .guest,.goods.promoted,.goods.shuffled,.bin[data-clear="true"]{animation:none!important}}
+</style>
+</head>
+<body>
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs id="art"></defs></svg>
+<main class="game" aria-label="早市抢货架">
+  <header class="canopy">
+    <div class="mast">
+      <span class="market-mark" data-art="basket" aria-hidden="true"></span>
+      <h1>早市抢货架</h1>
+      <button id="sound-toggle" class="icon-btn" aria-label="关闭音效" aria-pressed="true" data-art="sound"></button>
+      <button id="replay" class="icon-btn" aria-label="重玩本关" data-art="restart"></button>
+    </div>
+    <nav class="levels" aria-label="关卡">
+      <button data-level="0"><span class="level-no">01</span>开张理货</button>
+      <button data-level="1"><span class="level-no">02</span>早市大扫货</button>
+    </nav>
+    <div class="metrics">
+      <span class="stock">剩余 <b id="stock">36</b> 件</span>
+      <div class="heat"><span data-art="flame" aria-hidden="true"></span>连抢热度 <div id="heat" class="heat-track" role="progressbar" aria-label="连抢热度" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="heat-fill"></div></div><b class="mult" id="mult">—</b></div>
+    </div>
+    <div class="reward-row"><span>满 3 单早市福利</span><span class="reward-dots" role="img" aria-label="已满 0 单"><i></i><i></i><i></i></span><span id="reward-active"></span><strong>得分 <b id="score">0</b></strong></div>
+  </header>
+  <section class="crowd" id="crowd" aria-label="等着抢货的街坊"></section>
+  <div class="aisle"><strong><span data-art="shelves" aria-hidden="true"></span>理货区</strong><div class="combo-slot" id="combo-slot"></div><p id="guide" class="guide" aria-live="polite">拖到同一格，3 件同款就开抢</p></div>
+  <section class="rack" id="rack" aria-label="货架"></section>
+  <footer class="tools" aria-label="救场道具">
+    <button class="tool" data-tool="help"><svg aria-hidden="true"><use href="#hand"></use></svg><strong>大妈帮抢</strong><small></small></button>
+    <button class="tool" data-tool="shuffle"><svg aria-hidden="true"><use href="#shuffle"></use></svg><strong>重排货架</strong><small></small></button>
+    <button class="tool" data-tool="undo"><svg aria-hidden="true"><use href="#undo"></use></svg><strong>撤回</strong><small></small></button>
+  </footer>
+  <div class="veil" id="veil" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title" tabindex="-1"></section></div>
+</main>
+<div class="fx" id="fx" aria-hidden="true"></div>
+<script id="artwork">
+const goodsNames = {E:'鸡蛋托', M:'鲜奶盒', C:'大白菜', T:'大番茄', A:'紫茄子', S:'酱油瓶', B:'竹屉大馒头', R:'鲜肉块'};
+const ink = '#553223';
+const art = (name, cls = '') => `<svg class="${cls}" aria-hidden="true"><use href="#${name}" width="100%" height="100%"/></svg>`;
+const outlined = (body, opts = '') => `<g stroke="${ink}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" ${opts}>${body}</g>`;
+const shapes = {
+  'good-E': `<path d="M4 26h40l-3 12-8 3H13l-6-4z" fill="#da9142"/><path d="m3 25 7-6h28l7 7-6 9H9z" fill="#ffd06a"/><path d="M7 26c-3-5 1-14 6-14s9 10 6 14c-2 5-10 4-12 0z" fill="#ffde84"/><path d="M20 25c-4-4-1-16 5-17s10 10 7 16c-2 5-10 6-12 1z" fill="#ffbb41"/><path d="M31 28c-3-4 0-13 6-14s9 9 6 13c-2 4-10 5-12 1z" fill="#ffe7a0"/><path d="m10 33 3 3h20l5-2" fill="none" stroke="#a9602d"/><path d="M12 16h1m12-4h1m10 7h1" stroke="#fff7ce" stroke-width="3"/>`,
+  'good-M': `<path d="M11 12 16 4h17l6 9v27l-8 4-20-4z" fill="#70c2e1"/><path d="m31 15 8-2v27l-8 4z" fill="#4293bf"/><path d="m11 12 10 3 10 0 8-2-6-9-3 2H16z" fill="#ddf6ef"/><path d="M15 5V2h17v4z" fill="#87cfe5"/><path d="M11 21q9 4 20 0v16q-8 1-20-3z" fill="#fff8db"/><path d="M21 22c-2 3-5 5-5 8a5 5 0 0 0 10 0c0-3-3-5-5-8z" fill="#63b7df"/><path d="m35 21 1 0m-1 4 1 0" fill="none" stroke="#b9eaf2"/>`,
+  'good-C': `<path d="M17 38C7 37 5 32 8 26 0 22 6 11 12 12c-1-8 8-11 13-6 4-7 13-2 13 4 9 1 10 9 5 15 4 6-3 13-10 13l-6 5H20z" fill="#76b652"/><path d="M23 38C14 37 10 29 16 23 8 18 12 12 18 14c-1-5 3-8 7-7 6 2 6 8 4 13 7-5 14 0 8 9 3 5-5 10-14 9z" fill="#b2d56d"/><path d="M20 40c-2-6-7-11-5-16 1-2 6-1 9 5-2-8 0-13 3-13s5 4 3 12c5-5 9-5 9-1-1 4-5 8-7 13-1 5-10 6-12 0z" fill="#e1e7a0"/><path d="M26 41c-2-4-2-9 0-15M8 20l4 3m23-11-3 4" fill="none" stroke="#4c7c3e"/>`,
+  'good-T': `<path d="M24 15C8 8 3 21 7 32c3 9 11 12 17 10 10 3 18-2 20-12 3-12-7-19-20-15z" fill="#ef6044"/><path d="M15 38c8 6 24 3 27-10 1-4 0-6-1-8 1 15-15 21-26 18z" fill="#c84532" stroke="none"/><path d="M23 14c0-4 2-6 4-10l4 2-4 8c5-4 11-2 13 0-4 1-7 2-8 5l-5-2-2 5-3-4-8 1 4-4c-4 0-5-2-6-4 4 0 8 1 11 3z" fill="#5f9d55"/><path d="M13 25q0-4 4-5" fill="none" stroke="#ffd7a2" stroke-width="3"/>`,
+  'good-A': `<path d="M35 9c-9-5-13 4-17 9C14 23 4 22 3 31c-1 8 8 13 16 10 13-4 18-16 21-23 1-4-1-8-5-9z" fill="#a066cb"/><path d="M8 36c10 3 20-5 25-17 0 11-7 20-15 22-5 1-8-1-10-5z" fill="#7846a2" stroke="none"/><path d="M28 12c0-6 5-8 9-6l4-5 3 2-4 6c4 3 4 7 1 11l-4-4-4 3-1-5-6 1z" fill="#72aa57"/><path d="M9 30c2-3 6-4 10-6" fill="none" stroke="#e0b4ef" stroke-width="3"/>`,
+  'good-S': `<path d="M19 5h12v10c2 4 7 6 7 12v13c0 3-2 4-5 4H16c-3 0-5-2-5-4V27c0-6 5-8 8-12z" fill="#754329"/><path d="M19 9h12v5H19z" fill="#ad622f"/><path d="M17 3h16v8H17z" fill="#e7774e"/><path d="M20 5v3m5-3v3m5-3v3" stroke="#a64837" stroke-width="1.3"/><path d="M11 25q14 3 27 0v13q-14 3-27 0z" fill="#f4c36f"/><path d="M14 29h21m-21 6h21" stroke="#a9683c" stroke-width="1"/><path d="m25 27 5 5-5 5-5-5z" fill="#cb6447"/><path d="M16 22q3-2 4-5" fill="none" stroke="#d59958"/>`,
+  'good-B': `<path d="M3 25h42v10c-1 10-40 11-42 0z" fill="#d8954e"/><ellipse cx="24" cy="25" rx="21" ry="8" fill="#eab870"/><path d="M8 26c-3-5 2-14 8-15 5-3 10 3 10 9 0 5-7 10-18 6z" fill="#fff4d3"/><path d="M20 24c-3-6 2-16 10-17 5 0 10 5 11 10 2 8-7 13-21 7z" fill="#ffefd2"/><path d="M30 12v5m-4-1 2 3m7-4-2 4" fill="none" stroke="#cb9a6f"/><path d="M7 33q17 6 34 0M11 33v5m7-3v5m7-5v6m7-6v5m7-7v5" fill="none" stroke="#9b5d3b" stroke-width="1.2"/>`,
+  'good-R': `<path d="M6 16c5-5 10 0 16-4 7-5 16-6 21 0 6 8 1 15-4 20-5 7-8 10-17 9-9 2-16-1-17-8C2 27 1 21 6 16z" fill="#cc5366"/><path d="M6 16c5-5 10 0 16-4 7-5 16-6 21 0s-2 14-7 18c-4 4-9 6-15 5-9 1-15-2-17-8-2-4-1-8 2-11z" fill="#f9919b"/><path d="M12 18c4 2 6 3 11 0 7-5 13-6 15-3 3 4-5 9-8 10-5 3-7 2-10 1-3-1-5 4-8 2-3-2-4-8 0-10z" fill="none" stroke="#ffdac5" stroke-width="2.8"/><path d="M8 29c2 6 8 7 13 6" fill="none" stroke="#ffe2cb"/>`,
+  basket:`<path d="m6 20 5 19h26l5-19Z" fill="#f6c16c"/><path d="M9 25h30m-28 7h26M16 22l2 16m6-15v15m8-16-2 16M17 20v-6a7 7 0 0 1 14 0v6" fill="none"/><path d="M6 20h36" stroke-width="4"/><path d="m37 7 1-4m4 9 4-2M9 9l-3-3" fill="none" stroke="#a64f2f"/>`,
+  hand:`<path d="m2 38 11-8 8 10-10 8H4z" fill="#b85643"/><path d="M12 31c3-5 7-6 9-7l4-14c1-4 6-4 6 1l-1 8 6-11c2-4 7-2 5 2l-5 12 6-7c3-3 7 0 4 4l-7 9 4-3c4-1 5 3 2 5l-9 7c-4 5-11 5-16 3z" fill="#ffc594"/><path d="M21 28c4-2 8-1 10 2" fill="none"/>`,
+  streak:`<path d="M4 23Q43 26 80 8 45 30 6 29zM19 34q28-2 50-12Q48 39 19 39z" fill="#fff4c8"/>`,
+  shuffle:`<path d="M6 28h10l13-13h11l-5-5m5 5-5 5M6 15h9l4 4m7 5 4 4h10l-5-5m5 5-5 5" fill="none" stroke="#385d45" stroke-width="3"/><path d="M8 37h30" fill="none" stroke="#a18d56"/>`,
+  undo:`<path d="M9 18h21a8 8 0 1 1 0 16H18M9 18l9-8m-9 8 9 8" fill="none" stroke="#875332" stroke-width="3.5"/>`,
+  star:`<path d="m24 3 6 13 14 3-10 10 1 15-12-7-13 6 2-14L2 18l15-2z" fill="currentColor"/>`,
+  flame:`<path d="M19 42C6 37 8 24 14 18c-1 8 6 6 6 1 0-6 6-9 5-16 10 7 17 20 14 31-3 10-13 12-20 8z" fill="#ffc167"/><path d="M23 40c-6-4-2-12 1-14 1 4 3 5 4 1 6 5 5 12 0 14z" fill="#ffe9a4"/>`,
+};
+const icons = {
+  sound:'<path d="M3 9h4l5-4v14l-5-4H3zM16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+  mute:'<path d="M3 9h4l5-4v14l-5-4H3zm13 0 6 6m0-6-6 6"/>',
+  restart:'<path d="M4 10a8 8 0 1 1 1 7M3 4v6h6"/>',
+  shelves:'<path d="M3 3v18m18-18v18M3 9h18M3 18h18M6 6h5v3m4 5h3v4M6 13h5v5"/>',
+};
+// Individual silhouettes, hats, hair and clothing share the same stroke and skin palette.
+const people = [
+  {shirt:'#ca634c', trim:'#ffe0a4', hair:'#583723', skin:'#ffc897', head:`<path d="M15 53C5 54 4 43 9 38 1 32 6 22 12 21 6 13 15 5 22 9c3-10 14-9 18-3 8-6 18 0 17 7 10-4 17 5 14 12 10 5 7 13 0 17 3 8-4 14-11 12z" fill="#603928"/><path d="M14 23q4-8 9-3m6-10q5-3 9 3m10 0q6-4 9 4m6 9q5-1 6 5" fill="none" stroke="#a16b49"/>`, cap:`<path d="M14 41c-2-14 6-25 15-21 6 5 9 3 14-1 10-4 20 5 18 20-5 1-8-5-9-9-8 9-21 9-28 2-1 6-4 8-10 9z" fill="#603928"/>`, cheek:'#e87b64'},
+  {shirt:'#e5a647',trim:'#f8ebaf',hair:'#67462c',skin:'#ffd2a0',head:`<path d="M17 49q-6-27 13-30 30-9 32 23l-4 12z" fill="#6b462b"/>`,cap:`<path d="M18 30c0-10 4-19 10-22 8-3 22-2 28 5l5 16z" fill="#efc76f"/><path d="m18 24 41-1 2 6-43 2z" fill="#d46f50"/><path d="M2 32c3-9 62-12 72-5 5 6-9 12-26 11-20 2-49 1-46-6z" fill="#ffd985"/><path d="m8 33 13-2m36 1 11-2m-38-18 4-1" fill="none" stroke="#ad793f"/>`,cheek:'#ed8b69'},
+  {shirt:'#598574',trim:'#f7df91',hair:'#e3dcc2',skin:'#f6bd90',head:`<path d="M16 51c-6-8-8-25 2-33-3-7 5-10 11-7 4-7 14-7 17 1 9-4 18 3 16 11 4 3 3 18 0 25z" fill="#e5dbc0"/>`,cap:`<path d="M13 40c-4-11 0-20 8-22 1 6 11 4 18 1 6 5 15 9 20 5 5 4 6 9 5 15l-6 2-3-10c-12 1-23 0-31-3l-5 14z" fill="#ebe1c6"/>`, glasses:`<path d="M18 44h6m30 0h7m-24 2h5" fill="none"/><rect x="23" y="39" width="15" height="12" rx="4" fill="#fff4d6" fill-opacity=".53"/><rect x="41" y="39" width="15" height="12" rx="4" fill="#fff4d6" fill-opacity=".53"/>`,cheek:'#e4876e'},
+  {shirt:'#825675',trim:'#f6c1a2',hair:'#76604b',skin:'#ffc398',head:`<path d="M14 56 5 70c10 4 20 1 27-4l17-2 13 8 10-8-10-15C70 17 55 7 39 7S7 22 14 56z" fill="#b45051"/>`,cap:`<path d="M13 46C5 25 15 12 28 9 49 2 67 15 64 42l-8-9c-8-1-15-5-19-12-4 9-14 13-19 15z" fill="#bb5956"/><path d="M20 24l4-2m9-9 4 1m8 3 2 3m8 8 4 1M13 59l4 2m44 1 4 2" stroke="#ffdfab" stroke-width="3"/>`,cheek:'#ed8770'},
+  {shirt:'#527755',trim:'#f2daa1',hair:'#d5c3a4',skin:'#f3b988',head:`<path d="M12 40C8 25 13 14 24 14l28 1c16 5 16 20 12 31z" fill="#d4c2a0"/>`,cap:`<path d="M14 31c-2-13 3-22 14-24 15-6 29 0 35 10l2 12c-10-8-27-10-51 2z" fill="#3d6255"/><path d="M13 31c11-13 42-14 53-5 4 5-7 7-13 6l-39 5c-5 1-6-5-1-6z" fill="#68816b"/><path d="M26 14q9-4 15-3" fill="none" stroke="#adc09b"/>`,cheek:'#e58a63'},
+];
+const guest = (p, excited) => outlined(`
+  <path d="M4 97 9 80q6-10 19-11h20q15 1 20 11l5 17z" fill="${p.shirt}"/>
+  <path d="m25 75 13 11 14-11 5 22H19z" fill="${p.trim}"/>
+  ${p.head}
+  <path d="M19 42C9 35 7 50 17 54m41-12c9-8 13 7 3 12" fill="${p.skin}"/>
+  <path d="M15 40c0-16 12-25 23-24 16 0 25 12 25 27 0 18-11 31-25 31S14 64 15 40z" fill="${p.skin}"/>
+  ${p.cap}
+  <path d="M25 38q4-4 8-1m11 0q5-3 9 1" fill="none"/>
+  <ellipse cx="23" cy="54" rx="5" ry="2.6" fill="${p.cheek}" stroke="none"/><ellipse cx="54" cy="54" rx="5" ry="2.6" fill="${p.cheek}" stroke="none"/>
+  ${p.glasses || ''}
+  <ellipse cx="30" cy="46" rx="3.5" ry="${excited ? 4.6 : 4}" fill="${ink}" stroke="none"/><ellipse cx="48" cy="46" rx="3.5" ry="${excited ? 4.6 : 4}" fill="${ink}" stroke="none"/>
+  <circle cx="31.1" cy="44.8" r="1.25" fill="#fff9df" stroke="none"/><circle cx="49.1" cy="44.8" r="1.25" fill="#fff9df" stroke="none"/>
+  <path d="m39 46-2 5 4 0" fill="none" stroke="#ba7553" stroke-width="1.4"/>
+  ${excited ? '<path d="M29 55q9 5 19 0c-1 14-17 15-19 0z" fill="#914034"/><path d="M35 63q5-3 9 0" stroke="#eb8a6c"/>' : '<path d="M32 57q7 6 14 0" fill="none"/>'}
+  <path d="M8 92c1-7 6-10 10-7 2 0 5 4 3 7l-2 5H9zm58 0c-1-7-6-10-10-7-3 1-5 4-3 7l2 5h12z" fill="${p.skin}"/>
+`);
+document.querySelector('#art').innerHTML = [
+  ...Object.entries(shapes).map(([id, path]) => `<symbol id="${id}" viewBox="0 0 ${id === 'streak' ? 84 : 48} 48" preserveAspectRatio="xMidYMax meet">${outlined(path)}</symbol>`),
+  ...Object.entries(icons).map(([id, path]) => `<symbol id="${id}" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${path}</g></symbol>`),
+  ...people.flatMap((p, i) => [false, true].map(open => `<symbol id="guest-${i}${open ? '-cheer' : ''}" viewBox="0 0 76 98">${guest(p,open)}</symbol>`)),
+].join('');
+document.querySelectorAll('[data-art]').forEach(node => { node.innerHTML = art(node.dataset.art); });
+</script>
+<script id="rules">
+const ShelfRules = (() => {
+  const levels = [
+    { name:'开张理货', stock:36, rows:3, deal:[['MMC','M'],['EE','T'],['CC','TMT'],['MM','TC'],['E','CC'],['CCE','EE'],['EMT','E'],['TCT','E'],['TM','TM']] },
+    { name:'早市大扫货', stock:72, rows:4, deal:[['EBR','T','C'],['RT','E','BEM'],['AAE','CCM','M'],['AA','E','B'],['MM','E','CTE'],['RSS','A','T'],['ERB','R','CST'],['SAM','C','TAS'],['TTS','B','RRS'],['EA','S','MB'],['BBR','SC','B'],['ART','MCC','M']] },
+  ];
+  const boardFor = i => levels[i].deal.map(shelf => shelf.map(layer => layer.split('')));
+  const copy = board => board.map(shelf => shelf.map(layer => layer.slice()));
+  const triple = front => front.length === 3 && front.every(type => type === front[0]);
+  const frontSpace = board => board.reduce((sum, [front]) => sum + 3 - front.length, 0);
+  const total = board => board.reduce((sum, shelf) => sum + shelf.reduce((count, layer) => count + layer.length, 0), 0);
+  function replenish(shelf) {
+    while (!shelf[0].length && shelf.length > 1) {
+      shelf.shift();
+      if (shelf[0].length) return true;
+    }
+    return false;
+  }
+  function move(board, from, slot, to) {
+    const source = board[from]?.[0];
+    const target = board[to]?.[0];
+    const type = source?.[slot];
+    if (!type || !target || from === to || target.length >= 3) return null;
+    const targetSlot = target.length;
+    source.splice(slot, 1);
+    target.push(type);
+    return { type, targetSlot };
+  }
+  function settle(shelf) {
+    replenish(shelf);
+    while (triple(shelf[0])) {
+      shelf[0] = [];
+      replenish(shelf);
+    }
+  }
+  function directMoves(board) {
+    return board.flatMap(([front], to) => front.length === 2 && front[0] === front[1]
+      ? board.flatMap(([source], from) => from !== to && source.includes(front[0]) ? [{type:front[0],from,to}] : [])
+      : []);
+  }
+  function helpGroup(board) {
+    const groups = new Map();
+    board.forEach((shelf, bin) => shelf.forEach((layer, depth) => layer.forEach((type, slot) => {
+      if (!groups.has(type)) groups.set(type, []);
+      groups.get(type).push({ bin, depth, slot, type });
+    })));
+    const candidates = Array.from(groups.values()).filter(group => group.length >= 3).map(group => {
+      const visibleInBin = bin => group.filter(item => item.bin === bin && item.depth === 0).length;
+      return group.sort((a,b) => a.depth - b.depth || visibleInBin(b.bin) - visibleInBin(a.bin)).slice(0,3);
+    });
+    const depthCost = group => group.reduce((sum, item) => sum + item.depth, 0);
+    const spread = group => new Set(group.map(item => item.bin)).size;
+    return candidates.sort((a,b) => depthCost(a) - depthCost(b) || spread(a) - spread(b))[0] || [];
+  }
+  function shuffleFronts(board, random = Math.random) {
+    const fronts = board.map(shelf => shelf[0]);
+    const bag = fronts.flat();
+    const counts = bag.reduce((map, type) => ({ ...map, [type]:(map[type] || 0) + 1 }), {});
+    const kinds = Object.keys(counts).filter(type => counts[type] >= 3);
+    const sizes = fronts.map(front => front.length);
+    const full = frontSpace(board) === 0;
+    // A full board must open a slot, so its redraw is seeded with a visible triple.
+    const targetSize = full ? 3 : 2;
+    const eligible = sizes.flatMap((size,i) => size === targetSize ? [i] : []);
+    const refillSize = i => board[i][1]?.length || 0;
+    // A match that immediately refills three positions still leaves a packed rack.
+    const smallestRefill = full ? Math.min(...eligible.map(refillSize)) : 0;
+    const targets = full ? eligible.filter(i => refillSize(i) === smallestRefill) : eligible;
+    const shuffle = list => {
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(random() * (i + 1));
+        [list[i],list[j]] = [list[j],list[i]];
+      }
+      return list;
+    };
+    const original = fronts.map(front => front.join('')).join('|');
+    let next;
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const pool = bag.slice();
+      const target = targets.length && kinds.length ? targets[Math.floor(random() * targets.length)] : -1;
+      const type = kinds[Math.floor(random() * kinds.length)];
+      if (target >= 0) for (let i=0; i<targetSize; i++) pool.splice(pool.indexOf(type),1);
+      shuffle(pool);
+      next = sizes.map((size,i) => i === target ? Array(size).fill(type) : pool.splice(0,size));
+      if (next.map(front => front.join('')).join('|') !== original && (full || !next.some(triple))) break;
+    }
+    next.forEach((front,i) => { board[i][0] = front; });
+  }
+  const wishTypes = Array.from('ECMTASBR');
+  function refillOrders(orders, now) {
+    const shown = Object.fromEntries(wishTypes.map(type => [type,0]));
+    orders.slots.forEach(slot => { if(slot && !slot.claimed) shown[slot.type]++; });
+    orders.slots.forEach((slot,i) => {
+      if (slot) return;
+      const choices = wishTypes.slice(orders.cursor).concat(wishTypes.slice(0,orders.cursor))
+        .filter(type => orders.remaining[type] > shown[type]);
+      const type = choices.find(choice => shown[choice] === 0) || choices[0];
+      if (!type) return;
+      shown[type]++;
+      orders.cursor = (wishTypes.indexOf(type)+1)%wishTypes.length;
+      orders.slots[i] = { type, id:orders.nextId++, since:now, claimed:false };
+    });
+  }
+  function makeOrders(board, now) {
+    const remaining = Object.fromEntries(wishTypes.map(type => [type,0]));
+    board.forEach(shelf => shelf.forEach(layer => layer.forEach(type => { remaining[type]++; })));
+    wishTypes.forEach(type => { remaining[type] /= 3; });
+    const orders = { remaining, slots:[null,null,null], cursor:0, nextId:0, fulfilled:0, bonus:0, points:0 };
+    refillOrders(orders,now);
+    return orders;
+  }
+  function recordGrab(orders, type) {
+    const seat = orders.slots.findIndex(slot => slot?.type === type && !slot.claimed);
+    orders.remaining[type]--;
+    const points = orders.bonus > 0 ? 6 : 3;
+    orders.points += points;
+    orders.bonus = Math.max(0,orders.bonus-1);
+    if (seat < 0) return { seat, reward:false, points };
+    orders.slots[seat].claimed = true;
+    orders.fulfilled++;
+    const reward = orders.fulfilled%3 === 0;
+    if (reward) orders.bonus = 3;
+    return { seat, reward, points };
+  }
+  function releaseOrder(orders, seat, now) {
+    orders.slots[seat] = null;
+    refillOrders(orders,now);
+  }
+  return {levels, boardFor, copy, triple, frontSpace, total, replenish, move, settle, directMoves, helpGroup, shuffleFronts,
+    makeOrders, recordGrab, refillOrders, releaseOrder};
+})();
+</script>
+<script id="gameplay">
+(() => {
+  const R = ShelfRules;
+  const $ = selector => document.querySelector(selector);
+  const rack = $('#rack'), crowd = $('#crowd'), fx = $('#fx'), guide = $('#guide'), veil = $('#veil');
+  const modal = $('.dialog'), stock = $('#stock'), heat = $('#heat'), fill = $('.heat-fill'), mult = $('#mult');
+  const comboSlot = $('#combo-slot'), dots = $('.reward-dots'), reward = $('#reward-active'), score = $('#score');
+  const tools = Array.from(document.querySelectorAll('[data-tool]'));
+  const levelButtons = Array.from(document.querySelectorAll('[data-level]'));
+  const game = $('.game');
+  const gameRegions = Array.from(game.children).filter(node => node !== veil);
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const slogans = ['抢到了！','真便宜！','老伴爱吃！','再来一兜！'];
+  const colors = ['#ffe076','#fff4c4','#f88a59','#9fc66b','#78b9cb'];
+  const timers = new Set(), locks = new Set();
+  const heatWindow = 4500;
+  const shopperNames = ['周姨','阿芬','钱伯','秀珍','梁叔'];
+  const shopperStyles = [0,2,1,3,4];
+  let level, board, bins, orders, selected, drag, previous, uses, started, deadline, chain, best, heatFrame;
+  let liveSound = true, audio;
+  try { liveSound = localStorage.getItem('zaoshi-shelf-mute') !== 'yes'; } catch {}
+
+  function fireIn(ms, action) {
+    const timer = setTimeout(() => { timers.delete(timer); action(); }, ms);
+    timers.add(timer);
+  }
+  function unlockAudio() {
+    if (!liveSound) return;
+    try {
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      if (!audio && Audio) audio = new Audio();
+      if (audio?.state === 'suspended') audio.resume().catch(() => {});
+    } catch {}
+  }
+  function tone(notes, length = .1, volume = .14, interval = .047, wave = 'triangle') {
+    if (!liveSound || audio?.state !== 'running') return;
+    notes.forEach((hz, i) => {
+      const time = audio.currentTime + .008 + i*interval;
+      const osc = audio.createOscillator(), gain = audio.createGain();
+      osc.type = wave;
+      osc.frequency.value = hz;
+      gain.gain.setValueAtTime(.001, time);
+      gain.gain.exponentialRampToValueAtTime(volume, time+.008);
+      gain.gain.exponentialRampToValueAtTime(.001, time+length);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(time);
+      osc.stop(time+length+.01);
+    });
+  }
+  function paintSound() {
+    const button = $('#sound-toggle');
+    button.setAttribute('aria-pressed', String(liveSound));
+    button.setAttribute('aria-label', liveSound ? '关闭音效' : '打开音效');
+    button.innerHTML = art(liveSound ? 'sound' : 'mute');
+  }
+  function trackHeat(now) {
+    const remaining = Math.max(0, deadline - now);
+    fill.style.transform = `scaleX(${remaining/heatWindow})`;
+    const percent = 5*Math.ceil(remaining/heatWindow*20);
+    if (heat.getAttribute('aria-valuenow') !== String(percent)) heat.setAttribute('aria-valuenow', percent);
+    const label = remaining && chain > 0 ? `×${chain}` : '—';
+    if (mult.textContent !== label) mult.textContent = label;
+    heatFrame = remaining ? requestAnimationFrame(trackHeat) : 0;
+  }
+  function updateHeat() {
+    cancelAnimationFrame(heatFrame);
+    trackHeat(performance.now());
+  }
+  function registerGrab(type) {
+    const now = performance.now();
+    chain = now < deadline ? chain+1 : 1;
+    deadline = now + heatWindow;
+    best = Math.max(best, chain);
+    updateHeat();
+    const result = R.recordGrab(orders,type);
+    drawOrders();
+    return {...result, type, combo:chain};
+  }
+  function ringGrab(combo) {
+    const shift = Math.pow(2, Math.min(combo-1, 10)/12);
+    tone([523,659,784,1047].map(note => note*shift), .18, .14, .047, 'sine');
+    if (combo >= 3) tone([1319,1568].map(note => note*shift), .15, .046, .036);
+  }
+  function itemHTML(type, slot, mode, arriving) {
+    const glow = orders.slots.some(order => order?.type === type && !order.claimed) ? ' wanted' : '';
+    return `<button type="button" class="goods${glow}${mode ? ` ${mode}` : ''}${slot === arriving ? ' arriving' : ''}" style="--slot:${slot};--shift:${slot === 1 ? 22 : -20}%" data-slot="${slot}" data-type="${type}" aria-label="${goodsNames[type]}">${art(`good-${type}`)}</button>`;
+  }
+  function drawOrders() {
+    const wanted = new Set(orders.slots.filter(slot => slot && !slot.claimed).map(slot => slot.type));
+    orders.slots.forEach((order,i) => {
+      const card = crowd.children[i];
+      const key = order ? String(order.id) : '';
+      if (card.dataset.order !== key) {
+        card.dataset.order = key;
+        card.className = order && order.id >= 3 ? 'order-card arrive' : 'order-card';
+        delete card.dataset.nudged;
+        const who = order && shopperStyles[order.id%shopperStyles.length];
+        card.innerHTML = order ? `<div class="order-note"></div><div class="guest">${art(`guest-${who}`)}</div><span class="wish" title="${shopperNames[who]}想要${goodsNames[order.type]}">${art(`good-${order.type}`)}</span>` : '<div class="order-note"></div>';
+        if (card.classList.contains('arrive')) fireIn(260,()=>{ if(card.dataset.order === key) card.classList.remove('arrive'); });
+      }
+      if (order) card.setAttribute('aria-label',order.claimed ? '已领货' : `${shopperNames[shopperStyles[order.id%shopperStyles.length]]}想要${goodsNames[order.type]}`);
+      else card.removeAttribute('aria-label');
+      card.dataset.wish = order && !order.claimed ? order.type : '';
+    });
+    rack.querySelectorAll('.goods').forEach(good => good.classList.toggle('wanted',wanted.has(good.dataset.type)));
+    const progress = orders.fulfilled%3 || (orders.bonus ? 3 : 0);
+    dots.setAttribute('aria-label',`福利进度 ${progress} / 3，已满足 ${orders.fulfilled} 单`);
+    Array.from(dots.children).forEach((dot,i) => dot.classList.toggle('earned',i<progress));
+    reward.textContent = orders.bonus ? `双倍得分 · 余 ${orders.bonus} 次` : '';
+    reward.parentElement.classList.toggle('hot',orders.bonus>0);
+    score.textContent = orders.points;
+  }
+  function orderNote(card, text) {
+    const space = card.querySelector('.order-note');
+    space.innerHTML = `<span class="shout">${text}</span>`;
+    const note = space.firstChild;
+    fireIn(530,()=>note.remove());
+  }
+  function drawBin(index, mode = '', arriving = -1) {
+    const bin = bins[index], shelf = board[index];
+    const depth = i => shelf[i]?.length
+      ? `<div class="shelf-layer depth${i === 2 ? ' farthest' : ''}" aria-hidden="true">${shelf[i].map(t => art(`good-${t}`)).join('')}</div>` : '';
+    bin.classList.toggle('is-empty', !shelf[0].length);
+    const behind = shelf.slice(1).map(layer => layer.map(t=>goodsNames[t]).join('、')).filter(Boolean);
+    bin.setAttribute('aria-label', `货架 ${index+1}，${3-shelf[0].length} 个空位${behind.length ? `，后排 ${behind.join('；')}` : ''}`);
+    const slots = [0,1,2].map(i => `<i${i < shelf[0].length ? ' style="visibility:hidden"' : ''}></i>`).join('');
+    bin.innerHTML = `<div class="compartment" aria-hidden="true">${slots}</div>${depth(2)}${depth(1)}<div class="shelf-layer front">${shelf[0].map((t,i) => itemHTML(t,i,mode,arriving)).join('')}</div>`;
+  }
+  function drawTools() {
+    tools.forEach(button => {
+      const id = button.dataset.tool;
+      const usable = Boolean(uses[id] && (id !== 'undo' || previous));
+      button.setAttribute('aria-disabled', String(!usable));
+      button.querySelector('small').textContent = !uses[id] ? '已用完' : '免费 ×1';
+    });
+  }
+  function say(text = '', flagged = false) {
+    guide.classList.toggle('attention',flagged);
+    guide.textContent = text || (level === 0 ? '3 件同款开抢，金光商品能交单' : '清空前排，后排货品立刻补上');
+  }
+  function closeModal() {
+    veil.hidden = true;
+    gameRegions.forEach(node => { node.inert = false; });
+  }
+  function showModal({ title, detail, emblem, stats = '', actions }) {
+    cancelDrag();
+    clearSelection();
+    gameRegions.forEach(node => { node.inert = true; });
+    modal.innerHTML = `${art(emblem,'dialog-art')}<h2 id="dialog-title">${title}</h2><p>${detail}</p>${stats}<div class="dialog-actions"></div>`;
+    const group = modal.querySelector('.dialog-actions');
+    actions.forEach(([label, action], index) => {
+      const button = document.createElement('button');
+      button.textContent = label;
+      if (!index) button.className = 'primary';
+      button.addEventListener('click', () => { unlockAudio(); closeModal(); action(); });
+      group.append(button);
+    });
+    veil.hidden = false;
+    group.firstElementChild.focus({preventScroll:true});
+  }
+  function inspect() {
+    stock.textContent = R.total(board);
+    drawTools();
+    if (locks.size || !veil.hidden) return;
+    if (Number(stock.textContent) === 0) {
+      if (orders.slots.some(slot => slot?.claimed)) return;
+      const elapsed = Math.max(1,Math.round((performance.now()-started)/1000));
+      const time = `${String(Math.floor(elapsed/60)).padStart(2,'0')}:${String(elapsed%60).padStart(2,'0')}`;
+      const actions = level === 0 ? [['下一关', () => load(1)],['重玩本关', () => load(level)]]
+        : [['重玩本关', () => load(level)],['回到第 1 关', () => load(0)]];
+      showModal({ title:'早市扫光战报', emblem:'basket', detail:`${R.levels[level].name} · 满足 ${orders.fulfilled} 单 · 得分 ${orders.points}`,
+        stats:`<dl class="results"><div><dt>用时</dt><dd>${time}</dd></div><div><dt>最高连抢</dt><dd>×${best}</dd></div></dl>`, actions });
+    } else if (R.frontSpace(board) === 0 && !board.some(shelf => R.triple(shelf[0]))) {
+      const actions = [['help','大妈帮抢'],['shuffle','重排货架'],['undo','撤回一步']]
+        .filter(([id]) => uses[id] && (id !== 'undo' || previous))
+        .map(([id,label]) => [label,() => useTool(id)]);
+      actions.push(['重玩本关', () => load(level)]);
+      showModal({ title:'货架塞满啦！', emblem:'hand', detail:actions.length > 1 ? '前排没有空位了，用一次免费道具腾出位置。' : '免费道具已用完，重玩可重新理货。', actions });
+    }
+  }
+  function resetMotion() {
+    cancelDrag();
+    timers.forEach(clearTimeout);
+    timers.clear();
+    locks.clear();
+    fx.replaceChildren();
+    comboSlot.replaceChildren();
+    crowd.innerHTML = '<div class="order-card"></div>'.repeat(3);
+  }
+  function load(index) {
+    closeModal();
+    resetMotion();
+    level = index;
+    board = R.boardFor(index);
+    orders = R.makeOrders(board,performance.now());
+    selected = previous = null;
+    uses = {help:1,shuffle:1,undo:1};
+    started = deadline = chain = best = 0;
+    rack.style.setProperty('--rows',R.levels[index].rows);
+    rack.dataset.depth = String(index+2);
+    rack.innerHTML = board.map((_,i) => `<div class="bin" role="group" tabindex="0" data-bin="${i}"></div>`).join('');
+    bins = Array.from(rack.children);
+    bins.forEach((_,i) => drawBin(i));
+    drawOrders();
+    levelButtons.forEach((button,i) => i === index ? button.setAttribute('aria-current','step') : button.removeAttribute('aria-current'));
+    say();
+    updateHeat();
+    inspect();
+  }
+  function clearSelection() {
+    if (selected) bins[selected.from]?.querySelector('.chosen')?.classList.remove('chosen');
+    selected = null;
+  }
+  function canDrop(index, from) {
+    return Number.isInteger(index) && index !== from && !locks.has(index) && board[index][0].length < 3;
+  }
+  function addEffect(className, contents, rect) {
+    const node = document.createElement('div');
+    node.className = className;
+    node.innerHTML = contents;
+    Object.assign(node.style,{left:`${rect.left}px`,top:`${rect.top}px`,width:`${rect.width ?? ''}${rect.width ? 'px' : ''}`,height:`${rect.height ?? ''}${rect.height ? 'px' : ''}`});
+    fx.append(node);
+    return node;
+  }
+  function animate(node, frames, duration, easing = 'cubic-bezier(.22,.66,.24,1)') {
+    return node.animate(frames,{duration:motion.matches ? Math.min(duration,110) : duration,easing,fill:'both'});
+  }
+  function finishEffect(node, frames, duration, onFinish, easing) {
+    const anim = animate(node,frames,duration,easing);
+    anim.finished.then(() => {
+      if (!node.isConnected) return;
+      node.remove();
+      onFinish?.();
+    }, () => node.remove());
+  }
+  function tweenGood(type, origin, end, kind, arrive) {
+    const dx = end.left+end.width/2-(origin.left+origin.width/2), dy = end.top+end.height/2-(origin.top+origin.height/2);
+    const ghost = addEffect('flight',art(`good-${type}`),origin);
+    const vector = (x,y,scale,rotate) => `translate3d(${x}px,${y}px,0) rotate(${rotate}deg) scale(${scale})`;
+    const arc = kind === 'tap' ? Math.min(55,16+Math.abs(dx)*.14) : 0;
+    const travel = kind === 'return' ? 202 : kind === 'tap' ? 172 : 115;
+    finishEffect(ghost,[
+      {transform:vector(0,0,kind === 'tap' ? 1.05 : 1.22,kind === 'tap' ? -5 : 3)},
+      {transform:vector(dx*.57,dy*.53-arc,1.16,-4),offset:.57},
+      {transform:vector(dx,dy,1,0)},
+    ],travel,arrive,kind === 'return' ? 'cubic-bezier(.19,.87,.3,1.15)' : undefined);
+    return motion.matches ? Math.min(travel,110) : travel;
+  }
+  function deliverWish(result, targets, bounds) {
+    const card = crowd.children[result.seat];
+    const order = orders.slots[result.seat];
+    const who = shopperStyles[order.id%shopperStyles.length];
+    const guest = card.querySelector('.guest');
+    const arms = guest.getBoundingClientRect();
+    Array.from({length:3},(_,i)=>targets[i]).forEach((item,i) => {
+      const origin = item?.getBoundingClientRect() || {left:bounds.left+bounds.width*(.19+i*.21),top:bounds.top+bounds.height*.5,width:34,height:34};
+      if (item) item.classList.add('scooped');
+      const prize = addEffect('flight wish-flight',art(`good-${result.type}`),origin);
+      const x = arms.left+arms.width*(.42+i*.09)-origin.left-origin.width/2;
+      const y = arms.bottom-arms.height*.22-origin.top-origin.height/2;
+      finishEffect(prize,[
+        {transform:'translate(0,0) scale(1)'},
+        {transform:`translate(${x*.62}px,${y*.49-37-i*6}px) scale(1.17) rotate(${i*15-15}deg)`,offset:.53},
+        {transform:`translate(${x}px,${y}px) scale(.49)`,opacity:.38},
+      ],305+i*27);
+    });
+    fireIn(motion.matches ? 108 : 315,() => {
+      card.querySelector('.wish').hidden = true;
+      guest.innerHTML = art(`guest-${who}-cheer`);
+      card.classList.remove('nudge','arrive');
+      card.classList.add('cheer');
+      orderNote(card,result.reward ? '三单齐了，福利来啦！' : ['正等这口呢！','哎哟，来得正好！','正好带回家！'][result.seat]);
+      if (result.reward) tone([784,988,1175,1568],.2,.12,.065,'sine');
+      fireIn(530,()=>{
+        card.classList.remove('cheer');
+        card.classList.add('depart');
+        fireIn(motion.matches ? 25 : 175,()=>{
+          R.releaseOrder(orders,result.seat,performance.now());
+          drawOrders();
+          inspect();
+        });
+      });
+    });
+  }
+  function burst(index, result, targets) {
+    const {combo,seat} = result;
+    ringGrab(combo);
+    const bin = bins[index];
+    const bounds = bin.getBoundingClientRect(), arena = rack.getBoundingClientRect();
+    const who = (index + combo - 1)%people.length;
+    if (seat >= 0) deliverWish(result,targets,bounds);
+    const left = bounds.left + bounds.width/2, y = bounds.top + bounds.height*.55;
+    const fromRight = index%3 !== 2;
+    const direction = fromRight ? 1 : -1;
+    const face = addEffect('sweep sweep-face',art(`guest-${who}-cheer`),{left:Math.min(arena.right-54,Math.max(arena.left+2,left+direction*40-26)),top:bounds.top-19});
+    finishEffect(face,[
+      {transform:`translate(${direction*28}px,-4px) scale(.48) rotate(${direction*18}deg)`,opacity:0},
+      {transform:`scale(1.13) rotate(${direction*-9}deg)`,opacity:1,offset:.31},
+      {transform:`translate(${direction*8}px,-6px) scale(.98)`,opacity:1,offset:.75},
+      {transform:`translate(${direction*25}px,-14px) scale(.65)`,opacity:0},
+    ],350);
+    const streak = addEffect('sweep',art('streak'),{left:left-52,top:y-17,width:104,height:38});
+    finishEffect(streak,[
+      {transform:`scaleX(${direction*.45})`,opacity:0},
+      {transform:`translateX(${direction*-5}px) scaleX(${direction})`,opacity:1,offset:.4},
+      {transform:`translateX(${direction*-29}px) scaleX(${direction*1.18})`,opacity:0},
+    ],270);
+    const hand = addEffect('sweep',art('hand'),{left:left-31,top:y-19,width:62,height:62});
+    finishEffect(hand,[
+      {transform:`translate(${direction*90}px,-31px) rotate(${direction*-36}deg) scale(.65)`,opacity:0},
+      {transform:`translate(${direction*45}px,-11px) rotate(-18deg) scale(1.15)`,opacity:1,offset:.23},
+      {transform:`translate(${direction*-58}px,0) rotate(8deg) scale(1.06)`,opacity:1,offset:.67},
+      {transform:`translate(${direction*-98}px,-38px) rotate(28deg) scale(.78)`,opacity:0},
+    ],350);
+    if (seat < 0) targets.forEach((item,i) => {
+      if (!item?.isConnected) return;
+      const rect = item.getBoundingClientRect();
+      const prize = addEffect('flight',item.innerHTML,rect);
+      item.classList.add('scooped');
+      const offset = i*8;
+      finishEffect(prize,[
+        {transform:'none',opacity:1},
+        {transform:`translate(${direction*-24}px,-${19+offset}px) rotate(${direction*-16}deg) scale(1.2)`,opacity:1,offset:.37},
+        {transform:`translate(${direction*(-78-offset)}px,-${63+offset}px) rotate(${direction*-63}deg) scale(.64)`,opacity:0},
+      ],270);
+    });
+    const particles = motion.matches ? 5 : 13;
+    for (let i=0;i<particles;i++) {
+      const angle = i/particles*Math.PI*2 + .2, distance = 27 + (i*17)%54, size = 7+(i*7)%11;
+      const star = addEffect('particle',art('star'),{left:left-size/2,top:y-size/2,width:size,height:size});
+      star.style.color = colors[i%colors.length];
+      finishEffect(star,[
+        {transform:'scale(.2)',opacity:1},
+        {transform:`translate(${Math.cos(angle)*distance*.66}px,${Math.sin(angle)*distance*.66-15}px) rotate(120deg) scale(1.2)`,opacity:1,offset:.5},
+        {transform:`translate(${Math.cos(angle)*distance}px,${Math.sin(angle)*distance-16}px) rotate(240deg) scale(.35)`,opacity:0},
+      ],380+(i%4)*43);
+    }
+    if (seat < 0) {
+      const spectator = orders.slots.findIndex((order,slot) => !order?.claimed && !crowd.children[slot].querySelector('.shout'));
+      if (spectator >= 0) orderNote(crowd.children[spectator],slogans[(who+combo)%slogans.length]);
+    }
+    if (combo >= 2) {
+      const tag = document.createElement('span');
+      tag.className = 'pop';
+      tag.textContent = combo >= 6 ? `早市扫光 ×${combo}` : `连抢 ×${combo}！`;
+      comboSlot.replaceChildren(tag);
+      if (!motion.matches) animate(tag,[{transform:'scale(.82)'},{transform:'scale(1.08)',offset:.5},{transform:'none'}],175);
+      fireIn(550,()=>tag.remove());
+    }
+  }
+  function scan(index, delay = 0) {
+    const shelf = board[index];
+    if (!R.triple(shelf[0])) return;
+    const bin = bins[index];
+    locks.add(index);
+    const result = registerGrab(shelf[0][0]);
+    if (selected?.from === index) clearSelection();
+    const sweep = () => {
+      bin.dataset.clear = 'true';
+      burst(index,result,Array.from(bin.querySelectorAll('.goods')));
+      fireIn(motion.matches ? 115 : 350,() => {
+        shelf[0] = [];
+        const promoted = R.replenish(shelf);
+        locks.delete(index);
+        delete bin.dataset.clear;
+        drawBin(index,promoted ? 'promoted' : '');
+        scan(index,promoted && !motion.matches ? 95 : 0);
+        inspect();
+      });
+    };
+    if (delay) fireIn(delay,sweep); else sweep();
+  }
+  function snapshot() {
+    const saved = R.copy(board);
+    saved.forEach(R.settle);
+    const savedOrders = JSON.parse(JSON.stringify(orders));
+    savedOrders.slots.forEach((slot,i) => { if(slot?.claimed) R.releaseOrder(savedOrders,i,performance.now()); });
+    return {board:saved, orders:savedOrders, chain, best, deadline};
+  }
+  function moveItem(from, slot, to, origin, kind, restoreFocus = false) {
+    if (locks.has(from) || !canDrop(to,from)) return false;
+    const before = snapshot();
+    const move = R.move(board,from,slot,to);
+    if (!move) return false;
+    previous = before;
+    started ||= performance.now();
+    clearSelection();
+    say();
+    const promoted = R.replenish(board[from]);
+    drawBin(from,promoted ? 'promoted' : '');
+    drawBin(to,'',move.targetSlot);
+    const landed = bins[to].querySelector(`[data-slot="${move.targetSlot}"]`);
+    const travel = tweenGood(move.type,origin,landed.getBoundingClientRect(),kind,() => {
+      landed.classList.remove('arriving');
+      if (landed.isConnected && !locks.has(to)) tone([412,587], .075,.07,.027);
+    });
+    if (restoreFocus) bins[to].focus({preventScroll:true});
+    scan(to,travel);
+    scan(from,promoted && !motion.matches ? 85 : 0);
+    inspect();
+    return true;
+  }
+  function useTool(id) {
+    if (!uses[id] || (id === 'undo' && !previous)) return;
+    if (id !== 'undo' && locks.size) { say('等街坊抢完这格，就能用道具',true); return; }
+    cancelDrag();
+    clearSelection();
+    if (id === 'undo') {
+      resetMotion();
+      ({board, orders, chain, best, deadline} = previous);
+      previous = null;
+      uses.undo--;
+      bins.forEach((_,i) => { delete bins[i].dataset.clear; drawBin(i); });
+      drawOrders();
+      tone([587,440],.13,.11);
+      say('已撤回上一步');
+      updateHeat();
+      inspect();
+      return;
+    }
+    started ||= performance.now();
+    previous = null;
+    uses[id]--;
+    if (id === 'shuffle') {
+      R.shuffleFronts(board);
+      say('前排已重排，找找同款');
+      tone([392,494,659],.12,.09);
+      bins.forEach((_,i) => { drawBin(i,'shuffled'); scan(i,motion.matches ? 0 : 150); });
+      inspect();
+      return;
+    }
+    const group = R.helpGroup(board);
+    const affected = Array.from(new Set(group.map(item => item.bin)));
+    if (!affected.length) { uses.help++; inspect(); return; }
+    say('大妈出手，直接帮抢 3 件');
+    affected.forEach(index => {
+      locks.add(index);
+      bins[index].dataset.clear = 'true';
+    });
+    const targets = group.map(item => item.depth === 0 ? bins[item.bin].querySelector(`[data-slot="${item.slot}"]`) : null);
+    burst(affected[0],registerGrab(group[0].type),targets);
+    inspect();
+    fireIn(motion.matches ? 115 : 350,() => {
+      group.slice().sort((a,b) => b.slot-a.slot).forEach(item => board[item.bin][item.depth].splice(item.slot,1));
+      affected.forEach(index => {
+        const shelf = board[index];
+        const promoted = R.replenish(shelf);
+        board[index] = shelf.filter((layer,i) => i === 0 || layer.length);
+        locks.delete(index);
+        delete bins[index].dataset.clear;
+        drawBin(index,promoted ? 'promoted' : '');
+        scan(index,promoted && !motion.matches ? 85 : 0);
+      });
+      inspect();
+    });
+  }
+
+  function hitBin(x,y) {
+    const bin = document.elementFromPoint(x,y)?.closest('.bin');
+    return bin && rack.contains(bin) ? Number(bin.dataset.bin) : null;
+  }
+  function tap(index, item, withKeyboard = false) {
+    if (locks.has(index)) return;
+    const slot = item ? Number(item.dataset.slot) : null;
+    if (selected && selected.from !== index && canDrop(index,selected.from)) {
+      const {from,slot:sourceSlot} = selected;
+      const source = bins[from].querySelector(`[data-slot="${sourceSlot}"]`);
+      if (source && moveItem(from,sourceSlot,index,source.getBoundingClientRect(),'tap',withKeyboard)) return;
+      clearSelection();
+    }
+    if (selected && selected.from !== index && slot === null) { say('这格已满，换个有空位的货架',true); return; }
+    const same = selected?.from === index && selected.slot === slot;
+    clearSelection();
+    if (item && !same) {
+      selected = {from:index,slot};
+      item.classList.add('chosen');
+      say(`已选${goodsNames[item.dataset.type]}，点一个有空位的货架`);
+      tone([458],.064,.065);
+    } else say();
+  }
+  function placeGhost(session) {
+    if (!session.ghost) return;
+    const {x,y,startX,startY} = session;
+    session.ghost.style.transform = `translate3d(${x-startX}px,${y-startY-10}px,0) rotate(3deg) scale(1.22)`;
+    const target = hitBin(x,y);
+    if (target !== session.hovered) {
+      if (session.hovered !== null) delete bins[session.hovered]?.dataset.accept;
+      session.hovered = target;
+    }
+    if (target !== null && target !== session.from) {
+      const accept = canDrop(target,session.from) ? 'yes' : 'no';
+      if (bins[target].dataset.accept !== accept) bins[target].dataset.accept = accept;
+    }
+  }
+  function cancelDrag() {
+    if (!drag) return null;
+    const session = drag;
+    drag = null;
+    cancelAnimationFrame(session.frame);
+    if (session.hovered !== null) delete bins[session.hovered]?.dataset.accept;
+    if (rack.hasPointerCapture(session.id)) rack.releasePointerCapture(session.id);
+    session.ghost?.remove();
+    session.item?.classList.remove('in-hand');
+    return session;
+  }
+  rack.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0 || drag || !veil.hidden) return;
+    const bin = event.target.closest('.bin');
+    if (!bin) return;
+    const from = Number(bin.dataset.bin);
+    if (locks.has(from)) return;
+    unlockAudio();
+    const item = event.target.closest('.goods');
+    drag = { id:event.pointerId,from,slot:item ? Number(item.dataset.slot) : null,item,startX:event.clientX,startY:event.clientY,
+      x:event.clientX,y:event.clientY,origin:item?.getBoundingClientRect(),hovered:null,frame:0,moving:false,ghost:null };
+    rack.setPointerCapture(event.pointerId);
+    event.preventDefault();
+  });
+  rack.addEventListener('pointermove', event => {
+    const session = drag;
+    if (!session || session.id !== event.pointerId) return;
+    session.x = event.clientX;
+    session.y = event.clientY;
+    if (!session.moving && Math.hypot(session.x-session.startX,session.y-session.startY) >= 6) {
+      session.moving = true;
+      if (!session.item) return;
+      clearSelection();
+      session.item.classList.add('in-hand');
+      session.ghost = addEffect('flight',session.item.innerHTML,session.origin);
+    }
+    if (session.ghost && !session.frame) session.frame = requestAnimationFrame(() => {
+      session.frame = 0;
+      if (drag === session) placeGhost(session);
+    });
+  });
+  rack.addEventListener('pointerup', event => {
+    const session = drag;
+    if (!session || session.id !== event.pointerId) return;
+    unlockAudio();
+    const target = hitBin(event.clientX,event.clientY);
+    const {from,slot,origin,item,moving} = session;
+    const drop = origin && {left:origin.left+event.clientX-session.startX,top:origin.top+event.clientY-session.startY-10,width:origin.width,height:origin.height};
+    cancelDrag();
+    if (!moving) { if (from === target) tap(from,item); return; }
+    if (!item || !item.isConnected) return;
+    if (moveItem(from,slot,target,drop,'drag')) return;
+    const base = item.getBoundingClientRect();
+    item.classList.add('arriving');
+    tweenGood(item.dataset.type,drop,base,'return',() => item.classList.remove('arriving'));
+    if (target !== null && target !== from) {
+      tone([285,210],.095,.08,.028);
+      say(locks.has(target) ? '这格正在抢，试试旁边的货架' : '这格满了，试试亮绿边的货架',true);
+    }
+  });
+  ['pointercancel','lostpointercapture'].forEach(type => rack.addEventListener(type,event => {
+    if (drag?.id === event.pointerId) cancelDrag();
+  }));
+  window.addEventListener('blur',cancelDrag);
+  // A touch tap on a control must work even when Chrome suppresses the click after a rack drag.
+  let controlTap, lastTouchControl;
+  function controlAt(node) { return node?.closest('button:not(.goods)'); }
+  game.addEventListener('pointerdown',event=>{
+    if (!event.isPrimary) return;
+    lastTouchControl = null;
+    const button = controlAt(event.target);
+    if (event.pointerType === 'touch' && button) controlTap = {button,id:event.pointerId,x:event.clientX,y:event.clientY};
+  });
+  game.addEventListener('pointerup',event=>{
+    if (controlTap?.id !== event.pointerId) return;
+    const {button,x,y} = controlTap;
+    controlTap = null;
+    lastTouchControl = button;
+    if (Math.hypot(event.clientX-x,event.clientY-y)<14 && button === controlAt(document.elementFromPoint(event.clientX,event.clientY))) button.click();
+  });
+  game.addEventListener('pointercancel',event=>{ if (controlTap?.id === event.pointerId) controlTap = null; });
+  game.addEventListener('click',event=>{
+    if (event.isTrusted && event.detail && lastTouchControl && controlAt(event.target) === lastTouchControl) {
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      lastTouchControl = null;
+    }
+  },true);
+  rack.addEventListener('click', event => {
+    if (event.detail !== 0) return;
+    const bin = event.target.closest('.bin');
+    if (bin) { unlockAudio(); tap(Number(bin.dataset.bin),event.target.closest('.goods'),true); }
+  });
+  rack.addEventListener('keydown', event => {
+    if (event.key === 'Escape') { clearSelection(); say(); }
+    if (event.target.matches('.bin') && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      unlockAudio();
+      tap(Number(event.target.dataset.bin),null,true);
+    }
+  });
+  veil.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    const buttons = Array.from(modal.querySelectorAll('button'));
+    const first = buttons[0], last = buttons.at(-1);
+    if (event.shiftKey && document.activeElement === first) { event.preventDefault(); last.focus(); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
+  });
+  $('#sound-toggle').addEventListener('click',() => {
+    liveSound = !liveSound;
+    try { localStorage.setItem('zaoshi-shelf-mute',liveSound ? 'no' : 'yes'); } catch {}
+    paintSound();
+    unlockAudio();
+    if (liveSound) tone([587,784],.1,.08);
+  });
+  $('#replay').addEventListener('click',() => { unlockAudio(); load(level); });
+  levelButtons.forEach((button,i) => button.addEventListener('click',() => { unlockAudio(); if (level !== i) load(i); }));
+  tools.forEach(button => button.addEventListener('click',() => { unlockAudio(); useTool(button.dataset.tool); }));
+  setInterval(()=>{
+    if (!veil.hidden || document.hidden) return;
+    const now = performance.now();
+    orders.slots.forEach((order,i)=>{
+      const card = crowd.children[i];
+      if (!order || order.claimed || card.dataset.nudged || now-order.since < 10000) return;
+      card.dataset.nudged = 'true';
+      card.classList.add('nudge');
+      orderNote(card,'我还等着呢！');
+      fireIn(410,()=>card.classList.remove('nudge'));
+    });
+  },250);
+  paintSound();
+  load(0);
+})();
+</script>
+</body>
+</html>
